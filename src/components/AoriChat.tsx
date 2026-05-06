@@ -2120,10 +2120,12 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       }
 
       const recognition = new SpeechRecognition();
-      recognition.lang = "hi-IN"; // Hindi primary — also recognizes English words naturally
+      // Use en-IN so Hindi words come back romanized (Hinglish) instead of Devanagari,
+      // which the chat model handles much better for command recognition.
+      recognition.lang = "en-IN";
       recognition.interimResults = false;
       recognition.continuous = false;
-      recognition.maxAlternatives = 1;
+      recognition.maxAlternatives = 3;
 
       recognitionRef.current = recognition;
       setIsListening(true);
@@ -2133,8 +2135,16 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
 
       recognition.onresult = (event: any) => {
         resultHandled = true;
-        const transcript = event.results[0]?.[0]?.transcript || "";
-        console.log("[STT] Browser recognized:", transcript);
+        // Pick the alternative with the most Latin/ASCII characters so we get
+        // romanized Hinglish rather than Devanagari script.
+        const alts = Array.from(event.results[0] || []) as any[];
+        const scored = alts.map((a: any) => ({
+          text: a?.transcript || "",
+          score: ((a?.transcript || "").match(/[A-Za-z]/g) || []).length,
+        }));
+        scored.sort((a, b) => b.score - a.score);
+        const transcript = scored[0]?.text || event.results[0]?.[0]?.transcript || "";
+        console.log("[STT] Browser recognized:", transcript, "alts:", scored.map(s => s.text));
         setIsListening(false);
         handleTranscript(transcript);
       };
