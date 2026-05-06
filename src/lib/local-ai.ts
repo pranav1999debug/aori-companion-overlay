@@ -1,163 +1,58 @@
 /**
- * Local AI service using Transformers.js for browser-based vision.
- * No cloud APIs — everything runs locally in the browser via WebAssembly/WebGPU.
+ * Local AI service — DISABLED.
+ * Heavy in-browser Transformers.js (captioner + object detector) was causing
+ * severe lag on lower-end devices. All vision is now handled server-side via
+ * snapshot uploads (catbox) + cloud chat model. These functions are kept as
+ * no-op stubs so existing callers don't need to change.
  */
-import { pipeline, env, type PipelineType } from "@huggingface/transformers";
 
-// Configure Transformers.js
-env.allowLocalModels = false;
-env.useBrowserCache = true;
+type LoadStatus = "idle" | "ready";
 
-type LoadStatus = "idle" | "loading" | "ready" | "error";
-
-interface LocalAIState {
-  captioner: any;
-  detector: any;
-  captionerStatus: LoadStatus;
-  detectorStatus: LoadStatus;
-  loadProgress: number;
-}
-
-const state: LocalAIState = {
-  captioner: null,
-  detector: null,
-  captionerStatus: "idle",
-  detectorStatus: "idle",
-  loadProgress: 0,
+const state = {
+  captionerStatus: "ready" as LoadStatus,
+  detectorStatus: "ready" as LoadStatus,
+  loadProgress: 100,
 };
 
 const listeners = new Set<(progress: number, status: string) => void>();
 
 export function onLocalAIProgress(cb: (progress: number, status: string) => void) {
   listeners.add(cb);
+  // Immediately notify "ready" so any progress UI clears.
+  try { cb(100, "Local AI disabled (cloud only)"); } catch {}
   return () => { listeners.delete(cb); };
 }
 
-function notify(progress: number, status: string) {
-  state.loadProgress = progress;
-  listeners.forEach((cb) => cb(progress, status));
+export async function initCaptioner(): Promise<void> { /* no-op */ }
+export async function initDetector(): Promise<void> { /* no-op */ }
+export async function initAllModels(): Promise<void> { /* no-op */ }
+
+export function isReady(): boolean { return true; }
+export function getLoadProgress(): number { return 100; }
+
+export async function captionImage(_imageBase64: string): Promise<string> {
+  return "";
 }
 
-/** Initialize the image-to-text (captioning) pipeline */
-export async function initCaptioner(): Promise<void> {
-  if (state.captioner || state.captionerStatus === "loading") return;
-  state.captionerStatus = "loading";
-  notify(5, "Loading image captioning model...");
-  try {
-    state.captioner = await pipeline("image-to-text", "Xenova/vit-gpt2-image-captioning", {
-      progress_callback: (p: any) => {
-        if (p?.progress) notify(Math.min(45, p.progress * 0.45), `Captioner: ${Math.round(p.progress)}%`);
-      },
-    });
-    state.captionerStatus = "ready";
-    notify(50, "Captioner ready!");
-  } catch (e) {
-    state.captionerStatus = "error";
-    console.error("Failed to load captioner:", e);
-    throw e;
-  }
+export async function detectObjects(_imageBase64: string, _threshold = 0.7): Promise<Array<{ label: string; score: number }>> {
+  return [];
 }
 
-/** Initialize the object-detection pipeline */
-export async function initDetector(): Promise<void> {
-  if (state.detector || state.detectorStatus === "loading") return;
-  state.detectorStatus = "loading";
-  notify(55, "Loading object detection model...");
-  try {
-    state.detector = await pipeline("object-detection", "Xenova/detr-resnet-50", {
-      progress_callback: (p: any) => {
-        if (p?.progress) notify(50 + Math.min(45, p.progress * 0.45), `Detector: ${Math.round(p.progress)}%`);
-      },
-    });
-    state.detectorStatus = "ready";
-    notify(100, "All models ready!");
-  } catch (e) {
-    state.detectorStatus = "error";
-    console.error("Failed to load detector:", e);
-    throw e;
-  }
-}
-
-/** Load all models at once — failures are swallowed so app stays responsive */
-export async function initAllModels(): Promise<void> {
-  await Promise.allSettled([initCaptioner(), initDetector()]);
-}
-
-/** Check if models are loaded */
-export function isReady(): boolean {
-  return state.captionerStatus === "ready" && state.detectorStatus === "ready";
-}
-
-export function getLoadProgress(): number {
-  return state.loadProgress;
-}
-
-/** Convert base64 to a data URL that Transformers.js can consume */
-function base64ToDataUrl(base64: string, mime = "image/jpeg"): string {
-  if (base64.startsWith("data:")) return base64;
-  return `data:${mime};base64,${base64}`;
-}
-
-/** Describe an image using the captioning model */
-export async function captionImage(imageBase64: string): Promise<string> {
-  if (!state.captioner && state.captionerStatus !== "error") await initCaptioner();
-  if (!state.captioner) return ""; // disabled — fail silently, no retry
-  try {
-    const dataUrl = base64ToDataUrl(imageBase64);
-    const result = await state.captioner(dataUrl);
-    return result?.[0]?.generated_text || "";
-  } catch (e) {
-    console.warn("captionImage failed:", e);
-    return "";
-  }
-}
-
-/** Detect objects in an image */
-export async function detectObjects(imageBase64: string, threshold = 0.7): Promise<Array<{ label: string; score: number }>> {
-  if (!state.detector && state.detectorStatus !== "error") await initDetector();
-  if (!state.detector) return [];
-  try {
-    const dataUrl = base64ToDataUrl(imageBase64);
-    const results = await state.detector(dataUrl, { threshold });
-    return (results || []).map((r: any) => ({
-      label: r.label,
-      score: Math.round(r.score * 100) / 100,
-    }));
-  } catch (e) {
-    console.warn("detectObjects failed:", e);
-    return [];
-  }
-}
-
-/** Combined analysis: caption + objects for a rich description */
-export async function analyzeImage(imageBase64: string): Promise<{
+export async function analyzeImage(_imageBase64: string): Promise<{
   caption: string;
   objects: Array<{ label: string; score: number }>;
   summary: string;
 }> {
-  const [caption, objects] = await Promise.all([
-    captionImage(imageBase64),
-    detectObjects(imageBase64),
-  ]);
-
-  const objectLabels = [...new Set(objects.map((o) => o.label))];
-  const summary = objectLabels.length > 0
-    ? `${caption}. Detected objects: ${objectLabels.join(", ")}.`
-    : caption;
-
-  return { caption, objects, summary };
+  return { caption: "", objects: [], summary: "" };
 }
 
-/** Generate a local image using canvas (stylized placeholder since true local SD is too heavy) */
+/** Lightweight canvas-based stylized "image" — pure 2D, no ML. Kept enabled. */
 export async function generateImageLocal(prompt: string): Promise<string> {
-  // Use Transformers.js text-to-image if available in the future.
-  // For now, create a styled canvas placeholder with the prompt text.
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext("2d")!;
 
-  // Gradient background based on prompt keywords
   const colors = getPromptColors(prompt);
   const gradient = ctx.createLinearGradient(0, 0, 512, 512);
   gradient.addColorStop(0, colors[0]);
@@ -166,13 +61,11 @@ export async function generateImageLocal(prompt: string): Promise<string> {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Add some visual noise/texture
   for (let i = 0; i < 2000; i++) {
     ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.15})`;
     ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
   }
 
-  // Draw prompt text
   ctx.fillStyle = "rgba(255,255,255,0.9)";
   ctx.font = "bold 18px sans-serif";
   ctx.textAlign = "center";
@@ -206,5 +99,5 @@ function getPromptColors(prompt: string): [string, string, string] {
   if (/night|dark|space|galaxy/.test(lower)) return ["#0d1b2a", "#1b263b", "#415a77"];
   if (/pink|love|heart|sakura/.test(lower)) return ["#ff69b4", "#ff85c0", "#ffc2d1"];
   if (/gold|yellow|sun|bright/.test(lower)) return ["#ffd60a", "#ffb703", "#fb8500"];
-  return ["#6c63ff", "#4361ee", "#7209b7"]; // default purple
+  return ["#6c63ff", "#4361ee", "#7209b7"];
 }

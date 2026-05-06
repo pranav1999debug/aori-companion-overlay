@@ -2672,7 +2672,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       }
     };
 
-    faceTrackingRef.current = setInterval(detectFacePosition, 100); // 10fps tracking
+    faceTrackingRef.current = setInterval(detectFacePosition, 350); // ~3fps — keep avatar eye-tracking cheap
     return () => { if (faceTrackingRef.current) clearInterval(faceTrackingRef.current); };
   }, [webcamEnabled, webcamStream]);
 
