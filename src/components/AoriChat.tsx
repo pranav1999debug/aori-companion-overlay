@@ -2120,10 +2120,12 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       }
 
       const recognition = new SpeechRecognition();
-      recognition.lang = "hi-IN"; // Hindi primary — also recognizes English words naturally
+      // Use en-IN so Hindi words come back romanized (Hinglish) instead of Devanagari,
+      // which the chat model handles much better for command recognition.
+      recognition.lang = "en-IN";
       recognition.interimResults = false;
       recognition.continuous = false;
-      recognition.maxAlternatives = 1;
+      recognition.maxAlternatives = 3;
 
       recognitionRef.current = recognition;
       setIsListening(true);
