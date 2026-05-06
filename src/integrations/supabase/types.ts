@@ -68,6 +68,57 @@ export type Database = {
         }
         Relationships: []
       }
+      memory_vault: {
+        Row: {
+          captured_at: string
+          created_at: string
+          description: string
+          device_id: string
+          faces: Json
+          id: string
+          image_url: string
+          latitude: number | null
+          location_label: string | null
+          longitude: number | null
+          source: string
+          tags: string[]
+          thumb_url: string | null
+          user_id: string | null
+        }
+        Insert: {
+          captured_at?: string
+          created_at?: string
+          description?: string
+          device_id: string
+          faces?: Json
+          id?: string
+          image_url: string
+          latitude?: number | null
+          location_label?: string | null
+          longitude?: number | null
+          source?: string
+          tags?: string[]
+          thumb_url?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          captured_at?: string
+          created_at?: string
+          description?: string
+          device_id?: string
+          faces?: Json
+          id?: string
+          image_url?: string
+          latitude?: number | null
+          location_label?: string | null
+          longitude?: number | null
+          source?: string
+          tags?: string[]
+          thumb_url?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_api_keys: {
         Row: {
           api_key: string

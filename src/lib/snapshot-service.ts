@@ -59,10 +59,16 @@ function stopStream(stream: MediaStream | null) {
 
 async function uploadOne(base64: string, source: SnapshotSource): Promise<string | null> {
   try {
-    const { data, error } = await supabase.functions.invoke("aori-catbox-upload", {
-      body: { image: base64, filename: `aori-${source}-${Date.now()}.jpg` },
+    const { data, error } = await supabase.functions.invoke("aori-imgchest-upload", {
+      body: { image: base64, filename: `aori-${source}-${Date.now()}.jpg`, title: `aori-${source}` },
     });
-    if (error || !data?.url) return null;
+    if (error || !data?.url) {
+      console.warn("imgchest upload failed, falling back to catbox", error);
+      const fb = await supabase.functions.invoke("aori-catbox-upload", {
+        body: { image: base64, filename: `aori-${source}-${Date.now()}.jpg` },
+      });
+      return fb.data?.url || null;
+    }
     return data.url as string;
   } catch {
     return null;

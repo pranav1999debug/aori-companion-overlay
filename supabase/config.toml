@@ -57,5 +57,11 @@ verify_jwt = false
 [functions.aori-catbox-upload]
 verify_jwt = false
 
+[functions.aori-imgchest-upload]
+verify_jwt = false
+
+[functions.aori-vault-describe]
+verify_jwt = false
+
 [functions.aori-luxand]
 verify_jwt = false
