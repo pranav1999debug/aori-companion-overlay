@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { analyzeImage, captionImage, generateImageLocal, initAllModels, isReady, onLocalAIProgress } from "@/lib/local-ai";
 import { loadFaceModels, detectFaces, matchFace, expressionToAoriEmotion, getFacePosition, describeFace, type FaceDetection } from "@/lib/face-service";
 import { takeSnapshots, isVisionQuery } from "@/lib/snapshot-service";
+import { saveSnapshotsToVault, isVaultRecallQuery, recallFromVault, summarizeEntriesForPrompt, setLastPlace } from "@/lib/memory-vault";
 
 function base64ToFile(base64: string, mime = "image/jpeg"): File {
   const byteString = atob(base64);
@@ -1217,25 +1218,52 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       speakText(msg);
     };
 
-    // === Vision query: take 4-5 snaps from front+back, upload to catbox, send URLs to chat ===
+    // === Vault recall: "what was I doing on May 1 2020", "show me yesterday's memory" ===
+    if (isVaultRecallQuery(cmdLower) && !isVisionQuery(cmdLower)) {
+      try {
+        const entries = await recallFromVault(text, 5);
+        const summary = summarizeEntriesForPrompt(entries);
+        const recallPrompt = `[Memory vault recall] User asked: "${text}". Matching entries from her saved memory vault:\n${summary}\nRespond as Aori — recall what she was doing/where she was based on these entries in 1-3 tsundere sentences. If none, tease her about not having memories from that time.`;
+        const { data, error } = await supabase.functions.invoke("aori-chat", {
+          body: { message: recallPrompt, chatHistory: chatHistory.slice(-4), userProfile, userName, weatherSummary: weatherSummary || "", cityName: cityName || "" },
+        });
+        if (error) throw error;
+        const emotion = (data?.emotion || "thinking") as AoriEmotion;
+        const reply = cleanResponseText(data?.text || "Hmm~ I don't remember anything from then...");
+        changeEmotion(emotion);
+        setLastAoriText(reply);
+        setMessages(prev => [...prev, {
+          id: Date.now() + 2, text: reply, sender: "aori", emotion, timestamp: Date.now(),
+          generatedImageUrl: entries[0]?.image_url,
+        }]);
+        speakText(reply);
+      } catch (e) {
+        console.error("vault recall error", e);
+        cmdReply("Mou~ my memory's fuzzy right now, try again? 🥺", "sad");
+      } finally { setIsTyping(false); }
+      return;
+    }
+
+    // === Vision query: take 4-5 snaps from front+back, upload to imgchest, index + save to vault ===
     if (isVisionQuery(cmdLower)) {
       const thinking = "Hmm~ let me take a look... 📸";
       changeEmotion("thinking");
       setLastAoriText(thinking);
       setMessages(prev => [...prev, { id: Date.now() + 1, text: thinking, sender: "aori", emotion: "thinking", timestamp: Date.now() }]);
       try {
+        if (cityName) setLastPlace(cityName);
         const snaps = await takeSnapshots({
           frontVideo: webcamEnabled ? videoRef.current : null,
           backVideo: backCamEnabled ? backVideoRef.current : null,
         });
         const urls = snaps.map(s => s.url).filter(Boolean) as string[];
 
-        let caption = "";
-        if (snaps[0]?.base64) {
-          try { caption = await captionImage(snaps[0].base64); } catch {}
-        }
+        // Index + persist to vault (description, faces, place, time)
+        const saved = await saveSnapshotsToVault(snaps);
+        const indexedDesc = saved.map(s => s.description).filter(Boolean).join(" | ") || "n/a";
+        const facesSummary = saved.flatMap(s => s.faces?.map(f => f.name || f.description) || []).slice(0, 4).join(", ");
 
-        const visionPrompt = `[Vision request] User asked: "${text}". Local caption: "${caption || "n/a"}". Hosted snapshots (${urls.length}): ${urls.join(", ") || "(upload failed)"}. Respond as Aori — describe/identify what's shown in 1-2 tsundere sentences.`;
+        const visionPrompt = `[Vision request] User asked: "${text}". Indexed scene: "${indexedDesc}". ${facesSummary ? `People visible: ${facesSummary}.` : ""} Hosted snapshots (${urls.length}): ${urls.join(", ") || "(upload failed)"}. Respond as Aori — describe/identify what's shown in 1-2 tsundere sentences.`;
         const { data, error } = await supabase.functions.invoke("aori-chat", {
           body: { message: visionPrompt, chatHistory: chatHistory.slice(-4), userProfile, userName, weatherSummary: weatherSummary || "", cityName: cityName || "" },
         });
@@ -1253,7 +1281,8 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
           generatedImageUrl: urls[0] || undefined,
         }]);
         speakText(reply);
-        if (urls.length) toast.success(`📷 Saved ${urls.length} snap${urls.length > 1 ? "s" : ""}`);
+        if (saved.length) toast.success(`📷 Saved ${saved.length} to memory vault`);
+        else if (urls.length) toast.success(`📷 Uploaded ${urls.length} snap${urls.length > 1 ? "s" : ""}`);
       } catch (e) {
         console.error("Vision snapshot error:", e);
         const err = "Mou~ I couldn't get a clear shot. Try again? 😤";
