@@ -119,7 +119,27 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, deletedHistory, userProfile, knownFaces, environmentMemories, musicDetected, userLocalTime, userTimezone, sessionMinutes, gmailSummary, calendarSummary, youtubeSummary, proactiveCheck, visionContext, contactsSummary, weatherSummary, cityName } = await req.json();
+    const body = await req.json();
+    let { messages, deletedHistory, userProfile, knownFaces, environmentMemories, musicDetected, userLocalTime, userTimezone, sessionMinutes, gmailSummary, calendarSummary, youtubeSummary, proactiveCheck, visionContext, contactsSummary, weatherSummary, cityName } = body;
+    // Compatibility: some callers send { message, chatHistory } instead of { messages }
+    if (!Array.isArray(messages)) {
+      const history = Array.isArray(body.chatHistory) ? body.chatHistory : [];
+      const userName = body.userName;
+      const single = body.message ? [{ role: "user", content: String(body.message) }] : [];
+      messages = [
+        ...history.map((m: any) => ({
+          role: m.role || (m.sender === "user" ? "user" : "assistant"),
+          content: m.content || m.text || "",
+        })).filter((m: any) => m.content),
+        ...single,
+      ];
+      if (!userProfile && userName) userProfile = { name: userName };
+    }
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return new Response(JSON.stringify({ error: "messages or message required" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Try to get user's own API key first
     const authHeader = req.headers.get("Authorization");
