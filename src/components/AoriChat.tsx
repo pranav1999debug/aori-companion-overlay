@@ -1272,7 +1272,18 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
         // Index + persist to vault (description, faces, place, time)
         const saved = await saveSnapshotsToVault(snaps);
         console.log("[vision] saved", saved.length);
-        const indexedDesc = saved.map(s => s.description).filter(Boolean).join(" | ") || "n/a";
+        // Pick the most informative frame (skip black/blank/no-visual ones)
+        const isBlank = (d: string) => !d || /completely black|no visual|blank|all black|pure black|no discernible/i.test(d);
+        const ranked = [...saved].sort((a, b) => {
+          const ab = isBlank(a.description) ? 1 : 0;
+          const bb = isBlank(b.description) ? 1 : 0;
+          if (ab !== bb) return ab - bb;
+          return (b.description?.length || 0) - (a.description?.length || 0);
+        });
+        const best = ranked[0];
+        const bestUrl = best?.image_url || urls.find(Boolean) || undefined;
+        const usefulDescs = ranked.filter(s => !isBlank(s.description)).map(s => s.description);
+        const indexedDesc = usefulDescs.join(" | ") || "n/a";
         const facesSummary = saved.flatMap(s => s.faces?.map(f => f.name || f.description) || []).slice(0, 4).join(", ");
 
         const visionPrompt = `[Vision request] User asked: "${text}". Indexed scene: "${indexedDesc}". ${facesSummary ? `People visible: ${facesSummary}.` : ""} Hosted snapshots (${urls.length}): ${urls.join(", ") || "(upload failed)"}. Respond as Aori — describe/identify what's shown in 1-2 tsundere sentences.`;
@@ -1281,7 +1292,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
         });
         if (error) throw error;
         const emotion = (data?.emotion || "smirk") as AoriEmotion;
-        const reply = cleanResponseText(data?.text || indexedDesc !== "n/a" ? `I see ${indexedDesc}~` : "Hmm~ I can't quite tell from here... 🤔");
+        const reply = cleanResponseText(data?.text || (indexedDesc !== "n/a" ? `I see ${indexedDesc}~` : "Hmm~ I can't quite tell from here... 🤔"));
         changeEmotion(emotion);
         setLastAoriText(reply);
         setMessages(prev => [...prev, {
@@ -1290,7 +1301,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
           sender: "aori",
           emotion,
           timestamp: Date.now(),
-          generatedImageUrl: urls[0] || undefined,
+          generatedImageUrl: bestUrl,
         }]);
         speakText(reply);
         if (saved.length) toast.success(`📷 Saved ${saved.length} to memory vault`);
