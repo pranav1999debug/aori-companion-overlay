@@ -142,6 +142,15 @@ export async function takeSnapshots(opts: {
 
 /** Heuristic: does the user message want a fresh visual look? */
 export function isVisionQuery(text: string): boolean {
-  const t = text.toLowerCase();
-  return /\b(what('?s| is)\s*(this|that)|identify\s*this|look\s*at\s*(this|me|here)|see\s*this|kya\s*hai\s*(ye|yeh|this)|ye\s*kya\s*hai|describe\s*(this|what\s*you\s*see)|what\s*do\s*you\s*see|what\s*am\s*i\s*(holding|wearing|showing)|scan\s*(this|the\s*room)|check\s*this\s*out)\b/.test(t);
+  const t = text.toLowerCase().trim();
+  return (
+    /\b(what('?s| is)?\s*(this|that|here|happening))\b/.test(t) ||
+    /\b(identify|describe|recognize|scan|check)\b.*\b(this|that|here|me|room|object|item|photo|picture|scene)\b/.test(t) ||
+    /\b(look|see|peek|glance)\s*(at)?\s*(this|that|here|me|around|outside)\b/.test(t) ||
+    /\b(can\s*you\s*(see|look))\b/.test(t) ||
+    /\b(what\s*do\s*you\s*see|what\s*am\s*i\s*(holding|wearing|showing|doing))\b/.test(t) ||
+    /\b(open|use|take|click|capture)\s*(the\s*)?(camera|photo|picture|snap|pic)\b/.test(t) ||
+    /\b(take|show)\s*a\s*(look|pic|photo|picture|snap)\b/.test(t) ||
+    /\b(check\s*this\s*out|aori\s*dekh|dekh\s*(zara|ye|yeh|isko)|kya\s*(hai|dikh)\s*(ye|yeh|raha|rha)|ye\s*kya\s*hai)\b/.test(t)
+  );
 }

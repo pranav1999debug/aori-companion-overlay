@@ -1252,14 +1252,26 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       setMessages(prev => [...prev, { id: Date.now() + 1, text: thinking, sender: "aori", emotion: "thinking", timestamp: Date.now() }]);
       try {
         if (cityName) setLastPlace(cityName);
+        // Pre-flight: ensure camera permission (some browsers need an explicit request)
+        try {
+          const probe = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+          probe.getTracks().forEach(t => t.stop());
+        } catch (permErr) {
+          console.error("camera permission denied", permErr);
+          throw new Error("camera_denied");
+        }
         const snaps = await takeSnapshots({
           frontVideo: webcamEnabled ? videoRef.current : null,
           backVideo: backCamEnabled ? backVideoRef.current : null,
         });
+        console.log("[vision] snaps", snaps.length, snaps.map(s => ({ src: s.source, url: s.url, hasB64: !!s.base64 })));
         const urls = snaps.map(s => s.url).filter(Boolean) as string[];
+
+        if (!snaps.length) throw new Error("no_snaps");
 
         // Index + persist to vault (description, faces, place, time)
         const saved = await saveSnapshotsToVault(snaps);
+        console.log("[vision] saved", saved.length);
         const indexedDesc = saved.map(s => s.description).filter(Boolean).join(" | ") || "n/a";
         const facesSummary = saved.flatMap(s => s.faces?.map(f => f.name || f.description) || []).slice(0, 4).join(", ");
 
@@ -1269,7 +1281,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
         });
         if (error) throw error;
         const emotion = (data?.emotion || "smirk") as AoriEmotion;
-        const reply = cleanResponseText(data?.text || "Hmm~ I can't quite tell from here... 🤔");
+        const reply = cleanResponseText(data?.text || indexedDesc !== "n/a" ? `I see ${indexedDesc}~` : "Hmm~ I can't quite tell from here... 🤔");
         changeEmotion(emotion);
         setLastAoriText(reply);
         setMessages(prev => [...prev, {
@@ -1283,13 +1295,21 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
         speakText(reply);
         if (saved.length) toast.success(`📷 Saved ${saved.length} to memory vault`);
         else if (urls.length) toast.success(`📷 Uploaded ${urls.length} snap${urls.length > 1 ? "s" : ""}`);
-      } catch (e) {
+        else toast.error("Snapshot taken but upload failed");
+      } catch (e: any) {
         console.error("Vision snapshot error:", e);
-        const err = "Mou~ I couldn't get a clear shot. Try again? 😤";
+        const denied = e?.message === "camera_denied";
+        const noSnaps = e?.message === "no_snaps";
+        const err = denied
+          ? "Baka~ I need camera access to see! Allow it in your browser? 📷"
+          : noSnaps
+          ? "Mou~ camera didn't open. Make sure no other app is using it? 😤"
+          : "Mou~ I couldn't get a clear shot. Try again? 😤";
         changeEmotion("angry");
         setLastAoriText(err);
         setMessages(prev => [...prev, { id: Date.now() + 2, text: err, sender: "aori", emotion: "angry", timestamp: Date.now() }]);
         speakText(err);
+        toast.error(denied ? "Camera permission denied" : noSnaps ? "Camera unavailable" : "Vision failed");
       } finally {
         setIsTyping(false);
       }
