@@ -110,15 +110,18 @@ export async function takeSnapshots(opts: {
   else if (haveFront) { frontN = TARGET_TOTAL; }
   else if (haveBack) { backN = TARGET_TOTAL; }
 
+  // Warm-up: cameras (esp. on mobile) need ~600ms before producing real frames
+  if (openedFront || openedBack) await new Promise((r) => setTimeout(r, 700));
+
   const captures: Array<{ source: SnapshotSource; base64: string }> = [];
 
   for (let i = 0; i < frontN; i++) {
-    if (i > 0) await new Promise((r) => setTimeout(r, 250));
+    if (i > 0) await new Promise((r) => setTimeout(r, 350));
     const b64 = captureFromVideo(frontVideo!);
     if (b64) captures.push({ source: "front", base64: b64 });
   }
   for (let i = 0; i < backN; i++) {
-    if (i > 0) await new Promise((r) => setTimeout(r, 250));
+    if (i > 0) await new Promise((r) => setTimeout(r, 350));
     const b64 = captureFromVideo(backVideo!);
     if (b64) captures.push({ source: "back", base64: b64 });
   }
