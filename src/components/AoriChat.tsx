@@ -2681,79 +2681,18 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
     }
   }, [userProfile]);
 
-  // Face tracking — detect face position from webcam and apply offset to avatar
+  // Face tracking DISABLED — skin-tone canvas scan every 350ms was a major lag source
+  // on lower-end / mid-range devices. Avatar uses a static centered gaze instead.
   const faceTrackingRef = useRef<NodeJS.Timeout | null>(null);
   useEffect(() => {
-    if (!webcamEnabled || !webcamStream) {
-      setFaceOffset({ x: 0, y: 0 });
-      if (faceTrackingRef.current) { clearInterval(faceTrackingRef.current); faceTrackingRef.current = null; }
-      return;
-    }
-
-    const detectFacePosition = () => {
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-      if (!video || !canvas || video.readyState < 2) return;
-
-      canvas.width = 160;
-      canvas.height = 120;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-      ctx.drawImage(video, 0, 0, 160, 120);
-      const imageData = ctx.getImageData(0, 0, 160, 120);
-      const data = imageData.data;
-
-      // Simple skin-tone detection to find face center
-      let totalX = 0, totalY = 0, count = 0;
-      for (let y = 0; y < 120; y += 3) {
-        for (let x = 0; x < 160; x += 3) {
-          const i = (y * 160 + x) * 4;
-          const r = data[i], g = data[i + 1], b = data[i + 2];
-          // Skin tone heuristic
-          if (r > 80 && g > 50 && b > 30 && r > g && r > b && (r - g) > 15 && Math.abs(r - b) > 15) {
-            totalX += x;
-            totalY += y;
-            count++;
-          }
-        }
-      }
-
-      if (count > 50) {
-        const centerX = totalX / count;
-        const centerY = totalY / count;
-        // Map to -1 to 1 range (mirrored for front cam)
-        const offsetX = -((centerX / 160) - 0.5) * 2; // Negative because front cam is mirrored
-        const offsetY = ((centerY / 120) - 0.5) * 2;
-        // Smooth with lerp
-        setFaceOffset(prev => ({
-          x: prev.x + (offsetX - prev.x) * 0.15,
-          y: prev.y + (offsetY - prev.y) * 0.15,
-        }));
-      }
-    };
-
-    faceTrackingRef.current = setInterval(detectFacePosition, 350); // ~3fps — keep avatar eye-tracking cheap
-    return () => { if (faceTrackingRef.current) clearInterval(faceTrackingRef.current); };
+    setFaceOffset({ x: 0, y: 0 });
   }, [webcamEnabled, webcamStream]);
 
-  // Wikipedia SSE stream
+  // Wikipedia SSE stream DISABLED — global enwiki firehose was producing many
+  // events per second, each triggering a React state update + re-render of a
+  // 3000+ line component. Fetch on-demand only via fetchWikiSummary.
   useEffect(() => {
-    const es = new EventSource("https://stream.wikimedia.org/v2/stream/recentchange");
-    wikiSourceRef.current = es;
-
-    es.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        if (data.type === "edit" && data.wiki === "enwiki" && data.namespace === 0 && !data.bot) {
-          setWikiEntries(prev => [
-            { title: data.title, user: data.user, timestamp: Date.now() },
-            ...prev.slice(0, 49),
-          ]);
-        }
-      } catch { /* ignore parse errors */ }
-    };
-
-    return () => { es.close(); wikiSourceRef.current = null; };
+    return () => { wikiSourceRef.current?.close(); wikiSourceRef.current = null; };
   }, []);
 
   // On-demand Wikipedia summary fetcher
