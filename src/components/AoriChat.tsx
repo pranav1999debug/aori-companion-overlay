@@ -2958,6 +2958,38 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
         </div>
       )}
 
+      {/* Settings / quick-action button panel */}
+      <div className="absolute right-3 top-16 z-20 flex flex-col gap-1.5">
+        {[
+          { icon: <Camera className="w-4.5 h-4.5" />, title: webcamEnabled ? "Close camera" : "Open camera", active: webcamEnabled, onClick: () => toggleWebcamRef.current() },
+          { icon: <MapPin className="w-4.5 h-4.5" />, title: backCamEnabled ? "Close back camera" : "Open back camera", active: backCamEnabled, onClick: () => toggleBackCamRef.current() },
+          { icon: <UserPlus className="w-4.5 h-4.5" />, title: "Save this face", active: false, onClick: () => saveFaceRef.current() },
+          { icon: voiceModeActive ? <MicOff className="w-4.5 h-4.5" /> : <Mic className="w-4.5 h-4.5" />, title: voiceModeActive ? "Stop voice mode" : "Start voice mode", active: voiceModeActive, onClick: () => toggleVoiceModeRef.current() },
+          { icon: voiceEnabled ? <Volume2 className="w-4.5 h-4.5" /> : <VolumeX className="w-4.5 h-4.5" />, title: voiceEnabled ? "Mute Aori" : "Unmute Aori", active: false, onClick: () => setVoiceEnabled(!voiceEnabled) },
+          { icon: <CloudSun className="w-4.5 h-4.5" />, title: "Refresh weather", active: weatherEnabled, onClick: () => syncWeatherContext(true) },
+          { icon: <Music className="w-4.5 h-4.5" />, title: musicDetected ? "Stop music detection" : "Detect music", active: musicDetected, onClick: () => toggleMusicDetectionRef.current() },
+          { icon: <MessageCircle className="w-4.5 h-4.5" />, title: "Wikipedia feed", active: wikiPanelOpen, onClick: () => setWikiPanelOpen(!wikiPanelOpen) },
+          { icon: <Info className="w-4.5 h-4.5" />, title: "Show commands", active: showCommandHints, onClick: () => setShowCommandHints(true) },
+          { icon: <Settings className="w-4.5 h-4.5" />, title: "Settings", active: false, onClick: () => navigate("/setup") },
+          { icon: <User className="w-4.5 h-4.5" />, title: "Profile", active: false, onClick: () => navigate("/profile") },
+          { icon: <Paintbrush className="w-4.5 h-4.5" />, title: "Character studio", active: false, onClick: () => navigate("/character") },
+        ].map((btn, i) => (
+          <button
+            key={i}
+            onClick={btn.onClick}
+            title={btn.title}
+            aria-label={btn.title}
+            className={`w-10 h-10 rounded-full backdrop-blur-md border flex items-center justify-center transition-all active:scale-90 ${
+              btn.active
+                ? "border-primary/50 bg-primary/25 text-primary"
+                : "border-white/[0.12] bg-black/30 text-white/60 hover:text-white hover:bg-black/50"
+            }`}
+          >
+            {btn.icon}
+          </button>
+        ))}
+      </div>
+
       {/* Voice conversation transcript overlay */}
       {voiceModeActive && !chatOpen && (
         <VoiceTranscript
