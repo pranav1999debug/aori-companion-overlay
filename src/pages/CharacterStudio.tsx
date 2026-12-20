@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { AoriEmotion, emotionCutouts, emotionLabels } from "@/lib/aori-personality";
@@ -438,7 +438,7 @@ Return ONLY valid JSON with these fields:
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleCharacterSearch()}
               placeholder="e.g. Hinata from Naruto, Gojo Satoru..."
-              className="flex-1 px-3 py-2.5 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary/50"
+              className="flex-1 px-3 py-2.5 rounded-lg bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-hidden focus:ring-1 focus:ring-primary/50"
             />
             <button
               onClick={handleCharacterSearch}
@@ -463,7 +463,7 @@ Return ONLY valid JSON with these fields:
             value={characterName}
             onChange={(e) => setCharacterName(e.target.value)}
             placeholder="Leave empty for default (Aori Tatsumi)"
-            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary/50"
+            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-hidden focus:ring-1 focus:ring-primary/50"
           />
           <p className="text-[11px] text-muted-foreground/60">Your AI companion's name. Used in chat and greetings.</p>
         </div>
@@ -510,7 +510,7 @@ Return ONLY valid JSON with these fields:
             onChange={(e) => setCharacterPersonality(e.target.value)}
             placeholder="Describe their personality... e.g. 'A cheerful and protective guardian spirit who speaks with ancient wisdom but uses modern slang. Loves dad jokes.'"
             rows={4}
-            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary/50 resize-none"
+            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-hidden focus:ring-1 focus:ring-primary/50 resize-none"
           />
           <p className="text-[11px] text-muted-foreground/60">Overrides the default personality. Describe how they act, think, and react.</p>
         </div>
@@ -525,7 +525,7 @@ Return ONLY valid JSON with these fields:
             onChange={(e) => setCharacterSpeakingStyle(e.target.value)}
             placeholder="How do they talk? Include famous dialogue quotes. e.g. 'Uses lots of cat puns, says ~nya. Famous lines: &quot;Believe it!&quot;, &quot;I will become Hokage!&quot;'"
             rows={4}
-            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary/50 resize-none"
+            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-hidden focus:ring-1 focus:ring-primary/50 resize-none"
           />
           <p className="text-[11px] text-muted-foreground/60">Defines speech patterns, catchphrases, famous dialogue quotes, and language quirks.</p>
         </div>
@@ -540,7 +540,7 @@ Return ONLY valid JSON with these fields:
             onChange={(e) => setCharacterAppearance(e.target.value)}
             placeholder="Describe what your character looks like for image generation. e.g. 'A realistic young woman with long brown hair, brown eyes, fair skin, wearing a white hoodie.'"
             rows={3}
-            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary/50 resize-none"
+            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-hidden focus:ring-1 focus:ring-primary/50 resize-none"
           />
           <p className="text-[11px] text-muted-foreground/60">This is used for AI image generation. Describe hair, eyes, skin, outfit, and art style (realistic/anime).</p>
         </div>

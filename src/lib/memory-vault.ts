@@ -4,6 +4,7 @@
  * place/time recorded, then stored in `memory_vault` for later recall.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { aoriVaultDescribe } from "@/lib/aoriVaultDescribe.functions";
 import type { Snapshot } from "@/lib/snapshot-service";
 
 export interface VaultFace { name?: string; description: string }
@@ -22,9 +23,7 @@ export interface VaultEntry {
 
 async function describeImage(base64: string): Promise<{ description: string; tags: string[]; faces: VaultFace[] }> {
   try {
-    const { data } = await supabase.functions.invoke("aori-vault-describe", {
-      body: { image: base64, mimeType: "image/jpeg" },
-    });
+    const data = await aoriVaultDescribe({ data: { image: base64, mimeType: "image/jpeg" } });
     return {
       description: data?.description || "",
       tags: data?.tags || [],
@@ -116,14 +115,14 @@ function parseQueryDateRange(q: string): { start: Date; end: Date } | null {
   const monShort = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
   const ymd = lc.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
   if (ymd) {
-    const d = new Date(+ymd[1], +ymd[2] - 1, +ymd[3]);
+    const d = new Date(+(ymd[1] ?? 0), +(ymd[2] ?? 1) - 1, +(ymd[3] ?? 1));
     const e = new Date(d); e.setDate(e.getDate() + 1);
     return { start: d, end: e };
   }
   const mdy = lc.match(/(?:on\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s*(\d{4}))?/);
   if (mdy) {
-    const m = monShort.indexOf(mdy[1]);
-    const day = +mdy[2];
+    const m = monShort.indexOf(mdy[1] ?? "");
+    const day = +(mdy[2] ?? 1);
     const yr = mdy[3] ? +mdy[3] : now.getFullYear();
     const d = new Date(yr, m, day);
     const e = new Date(d); e.setDate(e.getDate() + 1);
@@ -141,7 +140,7 @@ function parseQueryDateRange(q: string): { start: Date; end: Date } | null {
   }
   const yearOnly = lc.match(/\b(20\d{2})\b/);
   if (yearOnly) {
-    const y = +yearOnly[1];
+    const y = +(yearOnly[1] ?? now.getFullYear());
     return { start: new Date(y, 0, 1), end: new Date(y + 1, 0, 1) };
   }
   // Month name alone (treat as that month, current year)

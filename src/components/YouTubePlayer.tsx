@@ -104,12 +104,14 @@ export default function YouTubePlayer({ searchQuery, onClose }: YouTubePlayerPro
     e.stopPropagation();
     isDragging.current = false;
     const point = "touches" in e ? e.touches[0] : e;
+    if (!point) return;
     dragRef.current = { startX: point.clientX, startY: point.clientY, origX: pos.x, origY: pos.y };
 
     const handleMove = (ev: MouseEvent | TouchEvent) => {
       if (!dragRef.current) return;
       isDragging.current = true;
       const p = "touches" in ev ? ev.touches[0] : ev;
+      if (!p) return;
       const size = minimized ? 56 : 280;
       const maxX = window.innerWidth - size;
       const maxY = window.innerHeight - (minimized ? 56 : 340);
@@ -201,7 +203,7 @@ export default function YouTubePlayer({ searchQuery, onClose }: YouTubePlayerPro
           <div className="p-4 space-y-3 text-center">
             <p className="text-xs text-destructive">{error}</p>
             <div className="flex items-center justify-center gap-2">
-              <button onClick={fetchVideos} className="text-[11px] px-2 py-1 rounded bg-muted hover:bg-muted/80">
+              <button onClick={fetchVideos} className="text-[11px] px-2 py-1 rounded-sm bg-muted hover:bg-muted/80">
                 Retry
               </button>
               {!isGoogleConnected ? (
@@ -209,7 +211,7 @@ export default function YouTubePlayer({ searchQuery, onClose }: YouTubePlayerPro
                   onClick={() => {
                     window.location.href = "/setup";
                   }}
-                  className="text-[11px] px-2 py-1 rounded bg-primary text-primary-foreground hover:opacity-90 inline-flex items-center gap-1"
+                  className="text-[11px] px-2 py-1 rounded-sm bg-primary text-primary-foreground hover:opacity-90 inline-flex items-center gap-1"
                 >
                   <Link className="w-3 h-3" />
                   Connect Google

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { emotionCutouts } from "@/lib/aori-personality";
@@ -173,7 +173,7 @@ export default function Onboarding() {
     if (step < TOTAL_STEPS - 1) setStep(step + 1);
   };
 
-  const current = dialogues[step];
+  const current = dialogues[step] ?? dialogues[0]!;
 
   return (
     <div className="min-h-screen bg-[hsl(220,30%,8%)] flex flex-col items-center justify-center px-4 py-8">
@@ -196,7 +196,7 @@ export default function Onboarding() {
       </div>
 
       {/* Dialogue bubble */}
-      <div className="bg-card/90 backdrop-blur-sm rounded-2xl px-5 py-3 mb-5 max-w-sm text-center border border-white/[0.06]">
+      <div className="bg-card/90 backdrop-blur-xs rounded-2xl px-5 py-3 mb-5 max-w-sm text-center border border-white/[0.06]">
         <p className="text-foreground text-sm leading-relaxed">{current.text}</p>
       </div>
 
@@ -208,7 +208,7 @@ export default function Onboarding() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name..."
-            className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+            className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-hidden focus:ring-1 focus:ring-primary/50 text-sm"
             autoFocus
             onKeyDown={(e) => e.key === "Enter" && canProceed() && handleNext()}
           />
@@ -221,7 +221,7 @@ export default function Onboarding() {
             onChange={(e) => setAge(e.target.value.replace(/\D/g, ""))}
             placeholder="Your age... (optional)"
             type="number"
-            className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+            className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-hidden focus:ring-1 focus:ring-primary/50 text-sm"
             autoFocus
             onKeyDown={(e) => e.key === "Enter" && handleNext()}
           />
@@ -252,7 +252,7 @@ export default function Onboarding() {
             value={profession}
             onChange={(e) => setProfession(e.target.value)}
             placeholder="Your profession... (optional)"
-            className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+            className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-hidden focus:ring-1 focus:ring-primary/50 text-sm"
             autoFocus
             onKeyDown={(e) => e.key === "Enter" && handleNext()}
           />
@@ -326,7 +326,7 @@ export default function Onboarding() {
                 value={customRole}
                 onChange={(e) => setCustomRole(e.target.value)}
                 placeholder="Describe her role... (e.g., 'nurse', 'rival gamer')"
-                className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+                className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-hidden focus:ring-1 focus:ring-primary/50 text-sm"
               />
             )}
             <div className="space-y-1.5">
@@ -335,7 +335,7 @@ export default function Onboarding() {
                 value={aoriAge}
                 onChange={(e) => setAoriAge(e.target.value.replace(/\D/g, ""))}
                 placeholder="19"
-                className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+                className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl px-4 py-3 text-white placeholder:text-white/30 outline-hidden focus:ring-1 focus:ring-primary/50 text-sm"
               />
             </div>
           </div>

@@ -142,16 +142,17 @@ export function usePhoneControls() {
           const match24 = value.match(/(\d{1,2}):(\d{2})/);
           
           if (match12) {
-            let hours = parseInt(match12[1], 10);
+            let hours = parseInt(match12[1] ?? "", 10);
             const mins = parseInt(match12[2] || "0", 10);
-            if (match12[3].toLowerCase() === "pm" && hours !== 12) hours += 12;
-            if (match12[3].toLowerCase() === "am" && hours === 12) hours = 0;
+            const meridiem = (match12[3] ?? "").toLowerCase();
+            if (meridiem === "pm" && hours !== 12) hours += 12;
+            if (meridiem === "am" && hours === 12) hours = 0;
             alarmTime = new Date(now);
             alarmTime.setHours(hours, mins, 0, 0);
             if (alarmTime <= now) alarmTime.setDate(alarmTime.getDate() + 1);
           } else if (match24) {
-            const hours = parseInt(match24[1], 10);
-            const mins = parseInt(match24[2], 10);
+            const hours = parseInt(match24[1] ?? "", 10);
+            const mins = parseInt(match24[2] ?? "", 10);
             alarmTime = new Date(now);
             alarmTime.setHours(hours, mins, 0, 0);
             if (alarmTime <= now) alarmTime.setDate(alarmTime.getDate() + 1);

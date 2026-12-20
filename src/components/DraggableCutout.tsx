@@ -25,15 +25,15 @@ export default function DraggableCutout() {
     // Pinch-to-zoom
     if ("touches" in e && e.touches.length === 2) {
       e.preventDefault();
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dx = e.touches[0]!.clientX - e.touches[1]!.clientX;
+      const dy = e.touches[0]!.clientY - e.touches[1]!.clientY;
       pinchRef.current = { initialDist: Math.hypot(dx, dy), initialSize: size };
 
       const handlePinchMove = (ev: TouchEvent) => {
         if (!pinchRef.current || ev.touches.length < 2) return;
         ev.preventDefault();
-        const dx = ev.touches[0].clientX - ev.touches[1].clientX;
-        const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+        const dx = ev.touches[0]!.clientX - ev.touches[1]!.clientX;
+        const dy = ev.touches[0]!.clientY - ev.touches[1]!.clientY;
         const dist = Math.hypot(dx, dy);
         const scale = dist / pinchRef.current.initialDist;
         const newSize = Math.round(Math.max(MIN_SIZE, Math.min(MAX_SIZE, pinchRef.current.initialSize * scale)));
@@ -54,11 +54,13 @@ export default function DraggableCutout() {
 
     e.preventDefault();
     const point = "touches" in e ? e.touches[0] : e;
+    if (!point) return;
     dragRef.current = { startX: point.clientX, startY: point.clientY, origX: pos.x, origY: pos.y, moved: false };
 
     const handleMove = (ev: MouseEvent | TouchEvent) => {
       if (!dragRef.current) return;
       const p = "touches" in ev ? ev.touches[0] : ev;
+      if (!p) return;
       const dx = p.clientX - dragRef.current.startX;
       const dy = p.clientY - dragRef.current.startY;
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragRef.current.moved = true;

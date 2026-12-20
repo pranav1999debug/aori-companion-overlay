@@ -4,6 +4,8 @@
  * Used for on-demand vision queries (e.g. "what's this?").
  */
 import { supabase } from "@/integrations/supabase/client";
+import { aoriImgchestUpload } from "@/lib/aoriImgchestUpload.functions";
+import { aoriCatboxUpload } from "@/lib/aoriCatboxUpload.functions";
 
 export type SnapshotSource = "front" | "back";
 export interface Snapshot {
@@ -21,7 +23,7 @@ function captureFromVideo(video: HTMLVideoElement, w = 480, h = 360): string | n
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   ctx.drawImage(video, 0, 0, w, h);
-  return canvas.toDataURL("image/jpeg", 0.7).split(",")[1];
+  return canvas.toDataURL("image/jpeg", 0.7).split(",")[1] ?? null;
 }
 
 async function openStream(facingMode: "user" | "environment"): Promise<MediaStream | null> {
@@ -59,17 +61,19 @@ function stopStream(stream: MediaStream | null) {
 
 async function uploadOne(base64: string, source: SnapshotSource): Promise<string | null> {
   try {
-    const { data, error } = await supabase.functions.invoke("aori-imgchest-upload", {
-      body: { image: base64, filename: `aori-${source}-${Date.now()}.jpg`, title: `aori-${source}` },
-    });
-    if (error || !data?.url) {
+    const data = await aoriImgchestUpload({
+      data: { image: base64, filename: `aori-${source}-${Date.now()}.jpg`, title: `aori-${source}` },
+    }).catch((error: unknown) => {
       console.warn("imgchest upload failed, falling back to catbox", error);
-      const fb = await supabase.functions.invoke("aori-catbox-upload", {
-        body: { image: base64, filename: `aori-${source}-${Date.now()}.jpg` },
+      return null;
+    });
+    if (!data?.url) {
+      const fb = await aoriCatboxUpload({
+        data: { image: base64, filename: `aori-${source}-${Date.now()}.jpg` },
       });
-      return fb.data?.url || null;
+      return fb.url || null;
     }
-    return data.url as string;
+    return data.url;
   } catch {
     return null;
   }

@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from "react";
+import { aoriContacts } from "@/lib/aoriContacts.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -91,11 +92,10 @@ export function useContacts(userId: string | null) {
       let nextPageToken: string | null = null;
 
       do {
-        const { data, error } = await supabase.functions.invoke("aori-contacts", {
-          body: { accessToken, pageToken: nextPageToken, pageSize: 200 },
+        const data: Awaited<ReturnType<typeof aoriContacts>> = await aoriContacts({
+          data: { accessToken, pageToken: nextPageToken, pageSize: 200 },
         });
 
-        if (error) throw error;
         if (data.contacts) allContacts = [...allContacts, ...data.contacts];
         nextPageToken = data.nextPageToken;
       } while (nextPageToken);

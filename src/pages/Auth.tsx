@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { emotionCutouts } from "@/lib/aori-personality";
@@ -83,7 +83,7 @@ export default function Auth() {
       </div>
 
       {/* Dialogue */}
-      <div className="bg-card/90 backdrop-blur-sm rounded-2xl px-5 py-3 mb-6 max-w-sm text-center">
+      <div className="bg-card/90 backdrop-blur-xs rounded-2xl px-5 py-3 mb-6 max-w-sm text-center">
         <p className="text-foreground text-sm leading-relaxed">
           {isLogin
             ? "Okaeri~! Sign in so I can remember you properly~ 💙"
@@ -124,7 +124,7 @@ export default function Auth() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email"
-              className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl pl-10 pr-4 py-3 text-white placeholder:text-white/30 outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+              className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl pl-10 pr-4 py-3 text-white placeholder:text-white/30 outline-hidden focus:ring-1 focus:ring-primary/50 text-sm"
             />
           </div>
           <div className="relative">
@@ -134,7 +134,7 @@ export default function Auth() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
-              className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl pl-10 pr-4 py-3 text-white placeholder:text-white/30 outline-none focus:ring-1 focus:ring-primary/50 text-sm"
+              className="w-full bg-white/[0.08] border border-white/[0.1] rounded-xl pl-10 pr-4 py-3 text-white placeholder:text-white/30 outline-hidden focus:ring-1 focus:ring-primary/50 text-sm"
             />
           </div>
           <button

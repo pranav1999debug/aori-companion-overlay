@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { emotionCutouts } from "@/lib/aori-personality";
 import { Check, ChevronLeft, ChevronRight, Shield, Unlink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -256,7 +256,7 @@ export default function SetupGuide() {
               value={githubToken}
               onChange={(e) => setGithubToken(e.target.value)}
               placeholder="github_pat_..."
-              className="w-full px-3 py-2 rounded-lg bg-muted border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
+              className="w-full px-3 py-2 rounded-lg bg-muted border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/50"
             />
             <div className="flex items-start gap-2 p-3 rounded-lg bg-primary/5 border border-primary/10">
               <Shield className="w-4 h-4 text-primary shrink-0 mt-0.5" />

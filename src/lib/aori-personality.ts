@@ -152,6 +152,8 @@ function detectIntent(message: string): string {
 
 export function getAoriResponse(message: string): AoriResponse {
   const intent = detectIntent(message);
-  const pool = responses[intent] || responses.default;
-  return pool[Math.floor(Math.random() * pool.length)];
+  const pool = responses[intent] ?? responses["default"] ?? [];
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  if (!picked) throw new Error("Aori has no default responses configured");
+  return picked;
 }

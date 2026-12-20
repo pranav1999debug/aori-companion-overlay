@@ -1,4 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { aoriGmail } from "@/lib/aoriGmail.functions";
+import { aoriCalendar } from "@/lib/aoriCalendar.functions";
+import { aoriYoutube } from "@/lib/aoriYoutube.functions";
 import { analyzeImage, captionImage, generateImageLocal, initAllModels, isReady, onLocalAIProgress } from "@/lib/local-ai";
 import { loadFaceModels, detectFaces, matchFace, expressionToAoriEmotion, getFacePosition, describeFace, type FaceDetection } from "@/lib/face-service";
 import { takeSnapshots, isVisionQuery } from "@/lib/snapshot-service";
@@ -31,7 +34,7 @@ import bgShock from "@/assets/bg-shock.jpg";
 import bgSmirk from "@/assets/bg-smirk.jpg";
 import bgConfused from "@/assets/bg-confused.jpg";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import VoiceTranscript, { VoiceEntry } from "@/components/VoiceTranscript";
@@ -137,14 +140,21 @@ interface Message {
   id: number;
   text: string;
   sender: "user" | "aori";
-  emotion?: AoriEmotion;
-  timestamp?: number;
-  imageUrl?: string;
-  generatedImageUrl?: string;
-  generatingImage?: boolean;
-  summaryMarkdown?: string;
-  quickReplies?: QuickReply[];
-  deleted?: boolean;
+  emotion?: AoriEmotion | undefined;
+  timestamp?: number | undefined;
+  imageUrl?: string | undefined;
+  generatedImageUrl?: string | undefined;
+  generatingImage?: boolean | undefined;
+  summaryMarkdown?: string | undefined;
+  quickReplies?: QuickReply[] | undefined;
+  deleted?: boolean | undefined;
+}
+
+/** Random entry of a non-empty list. */
+function pickRandom<T>(items: readonly T[]): T {
+  const item = items[Math.floor(Math.random() * items.length)];
+  if (item === undefined) throw new Error("pickRandom: empty list");
+  return item;
 }
 
 interface UserProfile {
@@ -312,7 +322,7 @@ const ChatBubble = ({ message, onDismissQuickReplies, onImageClick, getAvatarFn 
           className={`max-w-[80%] px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${
             isUser
               ? "bg-primary text-primary-foreground rounded-br-md"
-              : "bg-card/90 text-foreground rounded-bl-md backdrop-blur-sm"
+              : "bg-card/90 text-foreground rounded-bl-md backdrop-blur-xs"
           }`}
         >
           {message.imageUrl && (
@@ -432,7 +442,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
             .list(d.user_id || userId);
           if (files && files.length > 0) {
             for (const file of files) {
-              const emotionKey = file.name.split(".")[0];
+              const emotionKey = file.name.split(".")[0] ?? file.name;
               const { data: urlData } = supabase.storage
                 .from("character-avatars")
                 .getPublicUrl(`${d.user_id || userId}/${file.name}`);
@@ -482,7 +492,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       if (saved) {
         const parsed = JSON.parse(saved) as Message[];
         if (parsed.length > 0) {
-          const greet = returningGreetings[Math.floor(Math.random() * returningGreetings.length)];
+          const greet = pickRandom(returningGreetings);
           return [...parsed, { id: Date.now(), text: greet.text, sender: "aori" as const, emotion: greet.emotion, timestamp: Date.now() }];
         }
       }
@@ -605,6 +615,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
 
   const getTouchDist = (touches: React.TouchList | TouchList) => {
     const t1 = touches[0]; const t2 = touches[1];
+    if (!t1 || !t2) return 0;
     return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
   };
 
@@ -631,10 +642,12 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       return;
     }
     const point = 'touches' in e ? e.touches[0] : e;
+    if (!point) return;
     dragRef.current = { startX: point.clientX, startY: point.clientY, origX: avatarPos.x, origY: avatarPos.y };
     const handleMove = (ev: MouseEvent | TouchEvent) => {
       if (!dragRef.current) return;
       const p = 'touches' in ev ? ev.touches[0] : ev;
+      if (!p) return;
       setAvatarPos({
         x: dragRef.current.origX + (p.clientX - dragRef.current.startX),
         y: dragRef.current.origY + (p.clientY - dragRef.current.startY),
@@ -657,10 +670,12 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
     e.preventDefault();
     e.stopPropagation();
     const point = 'touches' in e ? e.touches[0] : e;
+    if (!point) return;
     resizeRef.current = { startX: point.clientX, startY: point.clientY, origSize: avatarSize };
     const handleMove = (ev: MouseEvent | TouchEvent) => {
       if (!resizeRef.current) return;
       const p = 'touches' in ev ? ev.touches[0] : ev;
+      if (!p) return;
       const delta = Math.max(p.clientX - resizeRef.current.startX, p.clientY - resizeRef.current.startY);
       setAvatarSize(Math.max(100, Math.min(800, resizeRef.current.origSize + delta)));
     };
@@ -896,7 +911,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
         const now = Date.now();
         if (now - lastShakeRef.current < 5000) return;
         lastShakeRef.current = now;
-        const resp = shakeResponses[Math.floor(Math.random() * shakeResponses.length)];
+        const resp = pickRandom(shakeResponses);
         changeEmotion(resp.emotion);
         setLastAoriText(resp.text);
         setMessages(prev => [...prev, { id: Date.now(), text: resp.text, sender: "aori", emotion: resp.emotion, timestamp: Date.now() }]);
@@ -974,7 +989,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
         { text: "Is that music?! *starts swaying* I love this vibe~ 🎶💙", emotion: "happy" as AoriEmotion },
         { text: "Ara ara~ nice taste in music! *hums along* 🎵😏", emotion: "smirk" as AoriEmotion },
       ];
-      const r = reactions[Math.floor(Math.random() * reactions.length)];
+      const r = pickRandom(reactions);
       changeEmotion(r.emotion);
       setLastAoriText(r.text);
       setMessages(prev => [...prev, { id: Date.now(), text: r.text, sender: "aori", emotion: r.emotion, timestamp: Date.now() }]);
@@ -1056,8 +1071,8 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
 
     try {
       const body: Record<string, string> = { fileName: source.fileName };
-      if (source.base64) body.pdfBase64 = source.base64;
-      if (source.url) body.pdfUrl = source.url;
+      if (source.base64) body["pdfBase64"] = source.base64;
+      if (source.url) body["pdfUrl"] = source.url;
 
       const { data, error } = await supabase.functions.invoke("aori-pdf-summary", { body });
 
@@ -1550,9 +1565,9 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       let youtubeSummary: string | null = null;
       if (googleAccessToken) {
         const [gmailRes, calRes, ytRes] = await Promise.all([
-          supabase.functions.invoke("aori-gmail", { body: { accessToken: googleAccessToken, maxResults: 5 } }).catch(() => ({ data: null })),
-          supabase.functions.invoke("aori-calendar", { body: { accessToken: googleAccessToken, maxResults: 5, daysAhead: 3 } }).catch(() => ({ data: null })),
-          supabase.functions.invoke("aori-youtube", { body: { accessToken: googleAccessToken, maxResults: 5 } }).catch(() => ({ data: null })),
+          aoriGmail({ data: { accessToken: googleAccessToken, maxResults: 5 } }).then((data) => ({ data })).catch(() => ({ data: null })),
+          aoriCalendar({ data: { accessToken: googleAccessToken, maxResults: 5, daysAhead: 3 } }).then((data) => ({ data })).catch(() => ({ data: null })),
+          aoriYoutube({ data: { accessToken: googleAccessToken, maxResults: 5 } }).then((data) => ({ data })).catch(() => ({ data: null })),
         ]);
         if (gmailRes.data?.emails?.length) {
           const emails = gmailRes.data.emails.slice(0, 3);
@@ -1597,7 +1612,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
         for (const pattern of namePatterns) {
           const match = msgLower.match(pattern);
           if (match) {
-            const words = match[1].split(/\s+/).filter(w => !STOP_WORDS.has(w) && w.length > 1);
+            const words = (match[1] ?? "").split(/\s+/).filter(w => !STOP_WORDS.has(w) && w.length > 1);
             if (words.length > 0) {
               searchName = words.slice(0, 2).join(" ");
               break;
@@ -1625,7 +1640,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
         if (searchName && withPhone.length > 0) {
           if (withPhone.length === 1) {
             contactsSummary = `CONTACT FOUND for "${searchName}":\n` +
-              `• ${withPhone[0].name} — Phone: ${withPhone[0].phone_numbers.join(", ")}\n\n` +
+              `• ${withPhone[0]!.name} — Phone: ${withPhone[0]!.phone_numbers.join(", ")}\n\n` +
               `EXACTLY ONE MATCH. Use this phone number DIRECTLY. DO NOT ask for the number.\n` +
               `If user already provided the message content, send it NOW with <phone_action>.`;
           } else {
@@ -1634,7 +1649,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
               `\n\nList these contacts NUMBERED and ask the user to pick one (e.g., "1st", "2nd", "3rd").`;
           }
         } else if (searchName && matchedContacts.length > 0) {
-          contactsSummary = `CONTACT SEARCH for "${searchName}": Found "${matchedContacts[0].name}" but NO phone number. Tell user this contact doesn't have WhatsApp.`;
+          contactsSummary = `CONTACT SEARCH for "${searchName}": Found "${matchedContacts[0]!.name}" but NO phone number. Tell user this contact doesn't have WhatsApp.`;
         } else if (searchName) {
           contactsSummary = `CONTACT SEARCH for "${searchName}": NO CONTACTS FOUND. Tell user you couldn't find that person.`;
         }
@@ -1783,7 +1798,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       const reader = new FileReader();
       reader.onload = () => {
         const dataUrl = reader.result as string;
-        const base64 = dataUrl.split(",")[1];
+        const base64 = dataUrl.split(",")[1] ?? "";
         const userMsg: Message = {
           id: Date.now(),
           text: `📄 ${file.name}`,
@@ -1810,7 +1825,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
     const reader = new FileReader();
     reader.onload = async () => {
       const dataUrl = reader.result as string;
-      const base64 = dataUrl.split(",")[1];
+      const base64 = dataUrl.split(",")[1] ?? "";
       const mimeType = file.type;
 
       // Show image in chat
@@ -1888,28 +1903,28 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
         { text: "Okay okay, I'll stop~! Mou! 😤", emotion: "shock" as AoriEmotion },
         { text: "Tch! You don't have to be so rude, baka! 😳", emotion: "embarrassed" as AoriEmotion },
       ];
-      return mild[Math.floor(Math.random() * mild.length)];
+      return pickRandom(mild);
     } else if (count <= 3) {
       const annoyed = [
         { text: "AGAIN?! Mujhe bol hi nahi doge kya?! 😤😤", emotion: "angry" as AoriEmotion },
         { text: "You keep interrupting me! Am I a joke to you?! 💢", emotion: "angry" as AoriEmotion },
         { text: "Tch! Fine! I'll just sit here in SILENCE then! *crosses arms* 😤", emotion: "jealous" as AoriEmotion },
       ];
-      return annoyed[Math.floor(Math.random() * annoyed.length)];
+      return pickRandom(annoyed);
     } else if (count <= 5) {
       const furious = [
         { text: "THAT'S IT! I'm NOT talking to you anymore!! ...for at least 5 seconds! 😤💢💢", emotion: "angry" as AoriEmotion },
         { text: "You're SO MEAN! Kitni baar chup karaoge?! I have FEELINGS you know!! 😢💢", emotion: "sad" as AoriEmotion },
         { text: "Hmph!! *turns away dramatically* BILKUL NAHI bol rahi ab main!! 😤", emotion: "angry" as AoriEmotion },
       ];
-      return furious[Math.floor(Math.random() * furious.length)];
+      return pickRandom(furious);
     } else {
       const defeated = [
         { text: "...fine. I'll be quiet. *sniffles* You clearly don't want to hear me... 😢💙", emotion: "sad" as AoriEmotion },
         { text: "*sits in corner* ...I was just trying to talk to you, you know... 😢", emotion: "sad" as AoriEmotion },
         { text: "...okay. *goes silent* ...but I miss talking already. Baka. 💙😢", emotion: "sad" as AoriEmotion },
       ];
-      return defeated[Math.floor(Math.random() * defeated.length)];
+      return pickRandom(defeated);
     }
   }, []);
 
@@ -2328,7 +2343,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
     ctx.drawImage(video, 0, 0, 320, 240);
-    return canvas.toDataURL("image/jpeg", 0.6).split(",")[1];
+    return canvas.toDataURL("image/jpeg", 0.6).split(",")[1] ?? null;
   }, []);
 
   const analyzeFrame = useCallback(async () => {
@@ -2347,7 +2362,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
           const faces = await detectFaces(videoRef.current);
           if (faces.length > 0) {
             faceDetectedLocally = true;
-            const face = faces[0];
+            const face = faces[0]!;
             faceInfo = ` User expression: ${face.dominantExpression}.`;
             const pos = getFacePosition(face.box, 320, 240);
             setFaceOffset(pos);
@@ -2568,7 +2583,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
         if (videoRef.current) {
           try {
             const faces = await detectFaces(videoRef.current);
-            if (faces.length > 0) analyses.push(`User expression: ${faces[0].dominantExpression}`);
+            if (faces.length > 0) analyses.push(`User expression: ${faces[0]!.dominantExpression}`);
           } catch {}
         }
       }
@@ -2662,6 +2677,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       }, 2000);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [userProfile, webcamEnabled]);
 
   // Auto-start voice mode on mount
@@ -2679,6 +2695,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       }, 3000);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [userProfile]);
 
   // Face tracking DISABLED — skin-tone canvas scan every 350ms was a major lag source
@@ -2839,7 +2856,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
 
       {/* Music detection indicator */}
       {musicDetected && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-primary/20 backdrop-blur-sm rounded-full px-3 py-1.5 border border-primary/30">
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-primary/20 backdrop-blur-xs rounded-full px-3 py-1.5 border border-primary/30">
           <Music className="w-3.5 h-3.5 text-primary animate-pulse" />
           <span className="text-xs text-primary font-medium">Vibing~ 🎵</span>
         </div>
@@ -2951,7 +2968,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
       {isSpeakingState && (
         <div className="absolute right-3 top-4 z-20">
           <button onClick={() => { stopSpeaking(); interruptCountRef.current += 1; changeEmotion("shock"); const r = "O-okay! I stopped! Happy now?! 😤"; setLastAoriText(r); setMessages(prev => [...prev, { id: Date.now(), text: r, sender: "aori" as const, emotion: "shock" as AoriEmotion, timestamp: Date.now() }]); }}
-            className="w-11 h-11 rounded-full backdrop-blur-sm border border-destructive/40 bg-destructive/20 flex items-center justify-center text-destructive hover:bg-destructive/30 transition-all animate-pulse"
+            className="w-11 h-11 rounded-full backdrop-blur-xs border border-destructive/40 bg-destructive/20 flex items-center justify-center text-destructive hover:bg-destructive/30 transition-all animate-pulse"
             title="Stop Aori">
             <Square className="w-4 h-4 fill-current" />
           </button>
@@ -3014,7 +3031,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={`Say something, ${userName}...`}
-            className="flex-1 bg-white/[0.08] backdrop-blur-md border border-white/[0.1] rounded-full px-5 py-3 text-sm text-white placeholder:text-white/30 outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/30 transition-all"
+            className="flex-1 bg-white/[0.08] backdrop-blur-md border border-white/[0.1] rounded-full px-5 py-3 text-sm text-white placeholder:text-white/30 outline-hidden focus:ring-1 focus:ring-primary/50 focus:border-primary/30 transition-all"
           />
           {input.trim() && (
             <button type="submit" className="p-3 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-opacity shrink-0">
@@ -3096,7 +3113,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Say something..."
-                className="flex-1 bg-white/[0.06] rounded-full px-4 py-2.5 text-sm text-white placeholder:text-white/25 outline-none focus:ring-1 focus:ring-primary/40 transition-all"
+                className="flex-1 bg-white/[0.06] rounded-full px-4 py-2.5 text-sm text-white placeholder:text-white/25 outline-hidden focus:ring-1 focus:ring-primary/40 transition-all"
                 autoFocus
               />
               <button type="submit" disabled={!input.trim()} className="p-2.5 rounded-full bg-primary text-primary-foreground disabled:opacity-30 hover:opacity-90 transition-opacity">
@@ -3117,7 +3134,7 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
 
       {/* Image Lightbox */}
       {lightboxSrc && (
-        <div className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setLightboxSrc(null)}>
+        <div className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setLightboxSrc(null)}>
           <div className="relative max-w-[90vw] max-h-[85vh]" onClick={(e) => e.stopPropagation()}>
             <img src={lightboxSrc} alt="Full size" className="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl" />
             <div className="absolute top-3 right-3 flex gap-2">
@@ -3141,11 +3158,11 @@ export default function AoriChat({ onClose, autoVoiceMode }: AoriChatProps) {
                   }
                   toast.success("Saving image~! 💾✨");
                 }}
-                className="p-2 rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors backdrop-blur-sm"
+                className="p-2 rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors backdrop-blur-xs"
               >
                 <Download className="w-5 h-5" />
               </button>
-              <button onClick={() => setLightboxSrc(null)} className="p-2 rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors backdrop-blur-sm">
+              <button onClick={() => setLightboxSrc(null)} className="p-2 rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors backdrop-blur-xs">
                 <X className="w-5 h-5" />
               </button>
             </div>

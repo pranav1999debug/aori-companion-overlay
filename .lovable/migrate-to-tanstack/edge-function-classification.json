@@ -1,0 +1,142 @@
+{
+  "functions": [
+    {
+      "name": "aori-catbox-upload",
+      "classification": "internal-only",
+      "signal": "called from src/lib/snapshot-service.ts",
+      "outcome": "migrated"
+    },
+    {
+      "name": "aori-imgchest-upload",
+      "classification": "internal-only",
+      "signal": "called from src/lib/snapshot-service.ts",
+      "outcome": "migrated"
+    },
+    {
+      "name": "aori-vault-describe",
+      "classification": "internal-only",
+      "signal": "called from src/lib/memory-vault.ts",
+      "outcome": "migrated"
+    },
+    {
+      "name": "aori-youtube",
+      "classification": "internal-only",
+      "signal": "called from src/components/AoriChat.tsx",
+      "outcome": "migrated"
+    },
+    {
+      "name": "aori-calendar",
+      "classification": "internal-only",
+      "signal": "called from src/components/AoriChat.tsx",
+      "outcome": "migrated"
+    },
+    {
+      "name": "aori-gmail",
+      "classification": "internal-only",
+      "signal": "called from src/components/AoriChat.tsx",
+      "outcome": "migrated"
+    },
+    {
+      "name": "aori-contacts",
+      "classification": "internal-only",
+      "signal": "called from src/hooks/useContacts.ts",
+      "outcome": "migrated"
+    },
+    {
+      "name": "aori-chat",
+      "classification": "internal-only",
+      "signal": "9 call sites in src/; largest function, deferred to a follow-up turn",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-tts",
+      "classification": "internal-only",
+      "signal": "called from src/components/AoriChat.tsx; deferred to a follow-up turn",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-google-oauth",
+      "classification": "internal-only",
+      "signal": "6 call sites in src/; deferred to a follow-up turn",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-luxand",
+      "classification": "internal-only",
+      "signal": "3 call sites in src/components/AoriChat.tsx; deferred to a follow-up turn",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-lecture-summary",
+      "classification": "internal-only",
+      "signal": "called from src/components/AoriChat.tsx; deferred to a follow-up turn",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-pdf-summary",
+      "classification": "internal-only",
+      "signal": "called from src/components/AoriChat.tsx; deferred to a follow-up turn",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-generate-expressions",
+      "classification": "internal-only",
+      "signal": "2 call sites in src/pages/CharacterStudio.tsx; deferred to a follow-up turn",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-youtube-search",
+      "classification": "internal-only",
+      "signal": "called from src/components/YouTubePlayer.tsx; deferred to a follow-up turn",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-api-status",
+      "classification": "internal-only",
+      "signal": "called from src/pages/ProfileSettings.tsx; deferred to a follow-up turn",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-character-lookup",
+      "classification": "unknown",
+      "signal": "no internal call sites, no signature signal",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-environment",
+      "classification": "unknown",
+      "signal": "no internal call sites, no signature signal",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-face",
+      "classification": "unknown",
+      "signal": "no internal call sites, no signature signal",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-image-analyze",
+      "classification": "unknown",
+      "signal": "no internal call sites, no signature signal",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-image-gen",
+      "classification": "unknown",
+      "signal": "no internal call sites, no signature signal",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-stt",
+      "classification": "unknown",
+      "signal": "no internal call sites, no signature signal",
+      "outcome": "left"
+    },
+    {
+      "name": "aori-vision",
+      "classification": "unknown",
+      "signal": "no internal call sites, no signature signal",
+      "outcome": "left"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { emotionCutouts } from "@/lib/aori-personality";
@@ -345,7 +345,7 @@ export default function ProfileSettings() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name..."
-            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary/50"
+            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-hidden focus:ring-1 focus:ring-primary/50"
           />
         </div>
 
@@ -357,7 +357,7 @@ export default function ProfileSettings() {
             onChange={(e) => setAge(e.target.value.replace(/\D/g, ""))}
             placeholder="Your age..."
             type="number"
-            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary/50"
+            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-hidden focus:ring-1 focus:ring-primary/50"
           />
         </div>
 
@@ -370,7 +370,7 @@ export default function ProfileSettings() {
             value={profession}
             onChange={(e) => setProfession(e.target.value)}
             placeholder="Your profession..."
-            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary/50"
+            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-hidden focus:ring-1 focus:ring-primary/50"
           />
         </div>
 
@@ -449,7 +449,7 @@ export default function ProfileSettings() {
             value={aoriRole}
             onChange={(e) => setAoriRole(e.target.value)}
             placeholder="college_student, teacher, boss..."
-            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary/50"
+            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-hidden focus:ring-1 focus:ring-primary/50"
           />
         </div>
 
@@ -459,7 +459,7 @@ export default function ProfileSettings() {
             value={aoriAge}
             onChange={(e) => setAoriAge(e.target.value.replace(/\D/g, ""))}
             placeholder="19"
-            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-none focus:ring-1 focus:ring-primary/50"
+            className="w-full px-4 py-3 rounded-xl bg-card border border-border/50 text-sm text-foreground placeholder:text-muted-foreground/50 outline-hidden focus:ring-1 focus:ring-primary/50"
           />
         </div>
 
@@ -651,10 +651,10 @@ export default function ProfileSettings() {
                   </div>
                   {/* Legend */}
                   <div className="flex items-center justify-center gap-4 text-[9px] text-muted-foreground">
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ background: "hsl(142 71% 45%)" }} /> &lt;80%</span>
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ background: "hsl(38 92% 50%)" }} /> 80-95%</span>
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ background: "hsl(0 84% 60%)" }} /> &gt;95% / Error</span>
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ background: "hsl(var(--muted))" }} /> Remaining</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-xs" style={{ background: "hsl(142 71% 45%)" }} /> &lt;80%</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-xs" style={{ background: "hsl(38 92% 50%)" }} /> 80-95%</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-xs" style={{ background: "hsl(0 84% 60%)" }} /> &gt;95% / Error</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-xs" style={{ background: "hsl(var(--muted))" }} /> Remaining</span>
                   </div>
                 </div>
               </>
@@ -689,9 +689,9 @@ export default function ProfileSettings() {
                   <li>Click <strong>&quot;API Keys&quot;</strong> in the left sidebar</li>
                   <li>Click <strong>&quot;Create API Key&quot;</strong></li>
                   <li>Name it anything (e.g. &quot;Aori&quot;) and copy the key</li>
-                  <li>Paste it below — it starts with <code className="bg-muted px-1 rounded">gsk_</code></li>
+                  <li>Paste it below — it starts with <code className="bg-muted px-1 rounded-sm">gsk_</code></li>
                 </ol>
-                <div className="mt-2 p-2 bg-primary/5 rounded border border-primary/20">
+                <div className="mt-2 p-2 bg-primary/5 rounded-sm border border-primary/20">
                   <p className="text-[10px] text-primary">
                     ⚡ <strong>Important:</strong> After creating your key, go to{" "}
                     <a href="https://console.groq.com/playground?model=canopylabs%2Forpheus-v1-english" target="_blank" rel="noopener noreferrer" className="underline">
@@ -709,7 +709,7 @@ export default function ProfileSettings() {
                 value={userApiKey}
                 onChange={(e) => setUserApiKey(e.target.value)}
                 placeholder="gsk_xxxxxxxxxxxx..."
-                className="flex-1 px-3 py-2.5 rounded-lg bg-muted/50 border border-border/50 text-xs text-foreground placeholder:text-muted-foreground/40 outline-none focus:ring-1 focus:ring-primary/50 font-mono"
+                className="flex-1 px-3 py-2.5 rounded-lg bg-muted/50 border border-border/50 text-xs text-foreground placeholder:text-muted-foreground/40 outline-hidden focus:ring-1 focus:ring-primary/50 font-mono"
               />
               <button
                 onClick={saveUserKey}

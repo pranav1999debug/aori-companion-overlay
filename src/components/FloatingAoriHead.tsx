@@ -41,8 +41,8 @@ export default function FloatingAoriHead() {
       // Pinch-to-zoom: two fingers
       if ("touches" in e && e.touches.length === 2) {
         e.preventDefault();
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dx = e.touches[0]!.clientX - e.touches[1]!.clientX;
+        const dy = e.touches[0]!.clientY - e.touches[1]!.clientY;
         pinchRef.current = {
           initialDist: Math.hypot(dx, dy),
           initialSize: headSize,
@@ -51,8 +51,8 @@ export default function FloatingAoriHead() {
         const handlePinchMove = (ev: TouchEvent) => {
           if (!pinchRef.current || ev.touches.length < 2) return;
           ev.preventDefault();
-          const dx = ev.touches[0].clientX - ev.touches[1].clientX;
-          const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+          const dx = ev.touches[0]!.clientX - ev.touches[1]!.clientX;
+          const dy = ev.touches[0]!.clientY - ev.touches[1]!.clientY;
           const dist = Math.hypot(dx, dy);
           const scale = dist / pinchRef.current.initialDist;
           const newSize = Math.round(
@@ -75,6 +75,7 @@ export default function FloatingAoriHead() {
 
       e.preventDefault();
       const point = "touches" in e ? e.touches[0] : e;
+      if (!point) return;
       dragRef.current = {
         startX: point.clientX,
         startY: point.clientY,
@@ -97,6 +98,7 @@ export default function FloatingAoriHead() {
       const handleMove = (ev: MouseEvent | TouchEvent) => {
         if (!dragRef.current) return;
         const p = "touches" in ev ? ev.touches[0] : ev;
+        if (!p) return;
         const dx = p.clientX - dragRef.current.startX;
         const dy = p.clientY - dragRef.current.startY;
         if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
@@ -187,7 +189,7 @@ export default function FloatingAoriHead() {
         onMouseDown={handlePointerDown}
         onTouchStart={handlePointerDown}
       >
-        {/* Glow ring */}
+        {/* Glow ring-3 */}
         <div
           className="absolute inset-[-4px] rounded-full"
           style={{
