@@ -1,7 +1,9 @@
 // Aori's own lines for moments the phone can judge without the network: the hour, and being poked.
 // No pet names or romantic tone (she is not that close yet), and Hindi or Nepali only in Roman letters.
 
-export type Mood = "smirk" | "happy" | "sleepy" | "angry" | "shy";
+import type { Emotion } from "./aori-art";
+
+export type Mood = Emotion;
 export type Beat = { mood: Mood; line: string };
 
 /** What she says when the app opens, from the local hour (0 to 23). */

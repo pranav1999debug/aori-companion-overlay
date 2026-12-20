@@ -95,6 +95,7 @@ export const scene = {
   scrim: ["rgba(10,16,32,0)", "rgba(10,16,32,0.82)", "rgba(10,16,32,0.96)"],
   ink: "#f4f6fb",
   accent: "#7fb2ff",
+  quiet: "#b4bdd0",
 } as const;
 
 // M PLUS Rounded 1c, the face of Aori's website, loaded in app/_layout.tsx.

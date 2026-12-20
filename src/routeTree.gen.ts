@@ -16,6 +16,10 @@ import { Route as GoogleCallbackRouteImport } from './routes/google-callback'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SetupRouteImport } from './routes/setup'
+import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicMemoriesRouteImport } from './routes/api/public/memories'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +56,26 @@ const SetupRoute = SetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicChatRoute = ApiPublicChatRouteImport.update({
+  id: '/api/public/chat',
+  path: '/api/public/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMemoriesRoute = ApiPublicMemoriesRouteImport.update({
+  id: '/api/public/memories',
+  path: '/api/public/memories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +85,10 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
+  '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/memories': typeof ApiPublicMemoriesRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +98,10 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
+  '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/memories': typeof ApiPublicMemoriesRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +112,10 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
+  '/api/public/chat': typeof ApiPublicChatRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/memories': typeof ApiPublicMemoriesRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +127,10 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/setup'
+    | '/api/public/chat'
+    | '/api/public/me'
+    | '/api/public/memories'
+    | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +140,10 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/setup'
+    | '/api/public/chat'
+    | '/api/public/me'
+    | '/api/public/memories'
+    | '/api/public/version'
   id:
     | '__root__'
     | '/'
@@ -109,6 +153,10 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/setup'
+    | '/api/public/chat'
+    | '/api/public/me'
+    | '/api/public/memories'
+    | '/api/public/version'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +167,10 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   ProfileRoute: typeof ProfileRoute
   SetupRoute: typeof SetupRoute
+  ApiPublicChatRoute: typeof ApiPublicChatRoute
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicMemoriesRoute: typeof ApiPublicMemoriesRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +224,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/chat': {
+      id: '/api/public/chat'
+      path: '/api/public/chat'
+      fullPath: '/api/public/chat'
+      preLoaderRoute: typeof ApiPublicChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/memories': {
+      id: '/api/public/memories'
+      path: '/api/public/memories'
+      fullPath: '/api/public/memories'
+      preLoaderRoute: typeof ApiPublicMemoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +263,10 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   ProfileRoute: ProfileRoute,
   SetupRoute: SetupRoute,
+  ApiPublicChatRoute: ApiPublicChatRoute,
+  ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicMemoriesRoute: ApiPublicMemoriesRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
