@@ -10,7 +10,8 @@ export const Route = createFileRoute("/api/public/me")({
       apiGet({
         name: "getMe",
         output: Me,
-        handler: async ({ supabase, userId }) => {
+        handler: async ({ supabase, userId, request }) => {
+          const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
           const [{ data: profile, error }, { data: auth }] = await Promise.all([
             supabase
               .from("user_profiles")
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/api/public/me")({
               .order("created_at", { ascending: false })
               .limit(1)
               .maybeSingle(),
-            supabase.auth.getUser(),
+            supabase.auth.getUser(token),
           ]);
           if (error) throw error;
           return {
