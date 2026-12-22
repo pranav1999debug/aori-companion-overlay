@@ -1,0 +1,35 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Aori: Poke Your Companion",
+        "subtitle": "Memories, haptics and reminder",
+        "description": "Meet Aori, a small companion who is always one tap away.\n\nOpen the app and poke her. That is the whole idea: a simple, playful moment that fits into any break in your day.\n\nAori keeps a memories page, so the moments you share with her are saved and ready to look back on whenever you like.\n\nThe interface is soft and rounded, with smooth animation, gradients and gentle haptic feedback that make every tap feel good.\n\nSign in with your email or a connected account, and keep control of your data. You can delete your account from within the app at any time.\n\nOpen Aori and say hello.",
+        "keywords": [
+          "virtual",
+          "pet",
+          "cute",
+          "friend",
+          "tap",
+          "chat",
+          "diary",
+          "mood",
+          "relax",
+          "widget",
+          "notify"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Aori: Poke Your Companion",
+        "shortDescription": "Poke Aori, a cute companion, and save your moments in a memories page.",
+        "fullDescription": "Aori is a playful companion app built around one simple action: poke her and see what happens.\n\nThe home screen is clean and friendly. A single tap starts the interaction, so it works well for a quick break between tasks. Smooth animation, soft gradients and a rounded look give the whole experience a warm, relaxed feel, and subtle haptic feedback makes each tap more satisfying.\n\nMemories\nThe app keeps a memories page where your moments are collected. It is a gentle way to look back on time spent together instead of letting it disappear.\n\nNotifications\nNotification support lets her get in touch, so you can come back for another visit when it suits you.\n\nAccount and privacy\nYou can sign in with your email or use a connected sign-in option. Your details are available on an account screen, and a privacy page explains how data is handled. If you ever want to leave, you can delete your account directly from the app, with no need to contact anyone.\n\nQuick actions\nShortcuts from the home screen icon take you straight to what you want to do.\n\nIf you enjoy cute virtual friends, small daily rituals and a calm, tidy design, this app is a pleasant place to spend a few minutes. Install it, say hello and start building a collection of memories."
+      }
+    }
+  }
+}
