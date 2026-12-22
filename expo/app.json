@@ -32,7 +32,8 @@
       "expo-secure-store"
     ],
     "android": {
-      "package": "app.aoricompanion.cm3j5z"
+      "package": "app.aoricompanion.cm3j5z",
+      "versionCode": 2
     }
   }
 }
