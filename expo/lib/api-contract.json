@@ -219,7 +219,7 @@
     "src/lib/api-schemas/aori.ts": "sha256:eba1fd2a5259b823ddc6060ceb59f30490f867e2be91b2b5e11f685d5ad25634",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/chat.ts": "sha256:7970647bf59a805b0a66da32197e6d55b24b1698bf1e821644b4c0f9fc59dd8b",
-    "src/routes/api/public/me.ts": "sha256:d8befa67cf3f41e80e941aac1f1985fee79964182b9900542fae2e80d91c439b",
+    "src/routes/api/public/me.ts": "sha256:f81899c33d6bdaa325c3dbb4876a00390e5fb8919fea2607ae566e271781df4f",
     "src/routes/api/public/memories.ts": "sha256:b2556b139d13450d74e36268bf14185dfd919095a2b81162f0f359a08cc9cee1",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }

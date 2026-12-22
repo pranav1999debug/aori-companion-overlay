@@ -11,20 +11,27 @@ export const Route = createFileRoute("/api/public/me")({
         name: "getMe",
         output: Me,
         handler: async ({ supabase, userId, request }) => {
-          const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
-          const [{ data: profile, error }, { data: auth }] = await Promise.all([
-            supabase
-              .from("user_profiles")
-              .select("name, character_name, affection_level")
-              .eq("user_id", userId)
-              .order("created_at", { ascending: false })
-              .limit(1)
-              .maybeSingle(),
-            supabase.auth.getUser(token),
-          ]);
+          // The token is already verified by the route helper; its payload carries the caller's email.
+          const payload = request.headers.get("Authorization")?.split(".")[1] ?? "";
+          let email = "";
+          try {
+            const claims: unknown = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+            if (typeof claims === "object" && claims && "email" in claims && typeof claims.email === "string") {
+              email = claims.email;
+            }
+          } catch {
+            // An unreadable payload leaves the email blank.
+          }
+          const { data: profile, error } = await supabase
+            .from("user_profiles")
+            .select("name, character_name, affection_level")
+            .eq("user_id", userId)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle();
           if (error) throw error;
           return {
-            email: auth.user?.email ?? "",
+            email,
             name: profile?.name ?? "",
             characterName: profile?.character_name || "Aori",
             affectionLevel: profile?.affection_level ?? 30,

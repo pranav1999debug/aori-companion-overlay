@@ -189,7 +189,10 @@ export default function AoriScreen() {
             You: {said}
           </Text>
         ) : null}
-        <ScrollView style={{ maxHeight: 148, minHeight: 56, flexGrow: 0, flexShrink: 0 }} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          style={{ maxHeight: 148, minHeight: 56, flexGrow: 0, flexShrink: 0, flexBasis: "auto" }}
+          keyboardShouldPersistTaps="handled"
+        >
           {waiting ? (
             <View accessibilityLabel="Aori is thinking" className="gap-stack pt-inline">
               <View className="h-[14px] w-4/5 rounded-full bg-white/20" />
