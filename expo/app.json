@@ -29,7 +29,9 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-audio",
+      "expo-speech-recognition"
     ],
     "android": {
       "package": "app.aoricompanion.cm3j5z",
