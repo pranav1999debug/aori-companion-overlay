@@ -16,10 +16,16 @@ import { Route as GoogleCallbackRouteImport } from './routes/google-callback'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SetupRouteImport } from './routes/setup'
+import { Route as ApiPublicCharacterRouteImport } from './routes/api/public/character'
 import { Route as ApiPublicChatRouteImport } from './routes/api/public/chat'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicMemoriesRouteImport } from './routes/api/public/memories'
+import { Route as ApiPublicSettingsRouteImport } from './routes/api/public/settings'
+import { Route as ApiPublicSolveRouteImport } from './routes/api/public/solve'
+import { Route as ApiPublicSpeakRouteImport } from './routes/api/public/speak'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicCharacterLookupRouteImport } from './routes/api/public/character.lookup'
+import { Route as ApiPublicCharacterPictureRouteImport } from './routes/api/public/character.picture'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -56,6 +62,11 @@ const SetupRoute = SetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCharacterRoute = ApiPublicCharacterRouteImport.update({
+  id: '/api/public/character',
+  path: '/api/public/character',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicChatRoute = ApiPublicChatRouteImport.update({
   id: '/api/public/chat',
   path: '/api/public/chat',
@@ -71,11 +82,38 @@ const ApiPublicMemoriesRoute = ApiPublicMemoriesRouteImport.update({
   path: '/api/public/memories',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSettingsRoute = ApiPublicSettingsRouteImport.update({
+  id: '/api/public/settings',
+  path: '/api/public/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSolveRoute = ApiPublicSolveRouteImport.update({
+  id: '/api/public/solve',
+  path: '/api/public/solve',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSpeakRoute = ApiPublicSpeakRouteImport.update({
+  id: '/api/public/speak',
+  path: '/api/public/speak',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCharacterLookupRoute =
+  ApiPublicCharacterLookupRouteImport.update({
+    id: '/lookup',
+    path: '/lookup',
+    getParentRoute: () => ApiPublicCharacterRoute,
+  } as any)
+const ApiPublicCharacterPictureRoute =
+  ApiPublicCharacterPictureRouteImport.update({
+    id: '/picture',
+    path: '/picture',
+    getParentRoute: () => ApiPublicCharacterRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -85,10 +123,16 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
+  '/api/public/character': typeof ApiPublicCharacterRouteWithChildren
   '/api/public/chat': typeof ApiPublicChatRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/memories': typeof ApiPublicMemoriesRoute
+  '/api/public/settings': typeof ApiPublicSettingsRoute
+  '/api/public/solve': typeof ApiPublicSolveRoute
+  '/api/public/speak': typeof ApiPublicSpeakRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/character/lookup': typeof ApiPublicCharacterLookupRoute
+  '/api/public/character/picture': typeof ApiPublicCharacterPictureRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -98,10 +142,16 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
+  '/api/public/character': typeof ApiPublicCharacterRouteWithChildren
   '/api/public/chat': typeof ApiPublicChatRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/memories': typeof ApiPublicMemoriesRoute
+  '/api/public/settings': typeof ApiPublicSettingsRoute
+  '/api/public/solve': typeof ApiPublicSolveRoute
+  '/api/public/speak': typeof ApiPublicSpeakRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/character/lookup': typeof ApiPublicCharacterLookupRoute
+  '/api/public/character/picture': typeof ApiPublicCharacterPictureRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -112,10 +162,16 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRoute
   '/setup': typeof SetupRoute
+  '/api/public/character': typeof ApiPublicCharacterRouteWithChildren
   '/api/public/chat': typeof ApiPublicChatRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/memories': typeof ApiPublicMemoriesRoute
+  '/api/public/settings': typeof ApiPublicSettingsRoute
+  '/api/public/solve': typeof ApiPublicSolveRoute
+  '/api/public/speak': typeof ApiPublicSpeakRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/character/lookup': typeof ApiPublicCharacterLookupRoute
+  '/api/public/character/picture': typeof ApiPublicCharacterPictureRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,10 +183,16 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/setup'
+    | '/api/public/character'
     | '/api/public/chat'
     | '/api/public/me'
     | '/api/public/memories'
+    | '/api/public/settings'
+    | '/api/public/solve'
+    | '/api/public/speak'
     | '/api/public/version'
+    | '/api/public/character/lookup'
+    | '/api/public/character/picture'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -140,10 +202,16 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/setup'
+    | '/api/public/character'
     | '/api/public/chat'
     | '/api/public/me'
     | '/api/public/memories'
+    | '/api/public/settings'
+    | '/api/public/solve'
+    | '/api/public/speak'
     | '/api/public/version'
+    | '/api/public/character/lookup'
+    | '/api/public/character/picture'
   id:
     | '__root__'
     | '/'
@@ -153,10 +221,16 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/profile'
     | '/setup'
+    | '/api/public/character'
     | '/api/public/chat'
     | '/api/public/me'
     | '/api/public/memories'
+    | '/api/public/settings'
+    | '/api/public/solve'
+    | '/api/public/speak'
     | '/api/public/version'
+    | '/api/public/character/lookup'
+    | '/api/public/character/picture'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -167,9 +241,13 @@ export interface RootRouteChildren {
   OnboardingRoute: typeof OnboardingRoute
   ProfileRoute: typeof ProfileRoute
   SetupRoute: typeof SetupRoute
+  ApiPublicCharacterRoute: typeof ApiPublicCharacterRouteWithChildren
   ApiPublicChatRoute: typeof ApiPublicChatRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicMemoriesRoute: typeof ApiPublicMemoriesRoute
+  ApiPublicSettingsRoute: typeof ApiPublicSettingsRoute
+  ApiPublicSolveRoute: typeof ApiPublicSolveRoute
+  ApiPublicSpeakRoute: typeof ApiPublicSpeakRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
@@ -224,6 +302,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/character': {
+      id: '/api/public/character'
+      path: '/api/public/character'
+      fullPath: '/api/public/character'
+      preLoaderRoute: typeof ApiPublicCharacterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/chat': {
       id: '/api/public/chat'
       path: '/api/public/chat'
@@ -245,6 +330,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMemoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/settings': {
+      id: '/api/public/settings'
+      path: '/api/public/settings'
+      fullPath: '/api/public/settings'
+      preLoaderRoute: typeof ApiPublicSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/solve': {
+      id: '/api/public/solve'
+      path: '/api/public/solve'
+      fullPath: '/api/public/solve'
+      preLoaderRoute: typeof ApiPublicSolveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/speak': {
+      id: '/api/public/speak'
+      path: '/api/public/speak'
+      fullPath: '/api/public/speak'
+      preLoaderRoute: typeof ApiPublicSpeakRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -252,8 +358,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/character/lookup': {
+      id: '/api/public/character/lookup'
+      path: '/lookup'
+      fullPath: '/api/public/character/lookup'
+      preLoaderRoute: typeof ApiPublicCharacterLookupRouteImport
+      parentRoute: typeof ApiPublicCharacterRoute
+    }
+    '/api/public/character/picture': {
+      id: '/api/public/character/picture'
+      path: '/picture'
+      fullPath: '/api/public/character/picture'
+      preLoaderRoute: typeof ApiPublicCharacterPictureRouteImport
+      parentRoute: typeof ApiPublicCharacterRoute
+    }
   }
 }
+
+interface ApiPublicCharacterRouteChildren {
+  ApiPublicCharacterLookupRoute: typeof ApiPublicCharacterLookupRoute
+  ApiPublicCharacterPictureRoute: typeof ApiPublicCharacterPictureRoute
+}
+
+const ApiPublicCharacterRouteChildren: ApiPublicCharacterRouteChildren = {
+  ApiPublicCharacterLookupRoute: ApiPublicCharacterLookupRoute,
+  ApiPublicCharacterPictureRoute: ApiPublicCharacterPictureRoute,
+}
+
+const ApiPublicCharacterRouteWithChildren =
+  ApiPublicCharacterRoute._addFileChildren(ApiPublicCharacterRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -263,9 +396,13 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingRoute: OnboardingRoute,
   ProfileRoute: ProfileRoute,
   SetupRoute: SetupRoute,
+  ApiPublicCharacterRoute: ApiPublicCharacterRouteWithChildren,
   ApiPublicChatRoute: ApiPublicChatRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicMemoriesRoute: ApiPublicMemoriesRoute,
+  ApiPublicSettingsRoute: ApiPublicSettingsRoute,
+  ApiPublicSolveRoute: ApiPublicSolveRoute,
+  ApiPublicSpeakRoute: ApiPublicSpeakRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport

@@ -24,6 +24,63 @@
       }
     },
     {
+      "name": "getCharacter",
+      "method": "GET",
+      "path": "/api/public/character",
+      "file": "src/routes/api/public/character.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "personality": {
+            "type": "string"
+          },
+          "speakingStyle": {
+            "type": "string"
+          },
+          "appearance": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "emotion": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "emotion",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "personality",
+          "speakingStyle",
+          "appearance",
+          "gender",
+          "pictures"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getMe",
       "method": "GET",
       "path": "/api/public/me",
@@ -52,6 +109,39 @@
           "name",
           "characterName",
           "affectionLevel"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getSettings",
+      "method": "GET",
+      "path": "/api/public/settings",
+      "file": "src/routes/api/public/settings.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "personality": {
+            "type": "string"
+          },
+          "boldness": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "personality",
+          "boldness",
+          "language"
         ],
         "additionalProperties": false
       }
@@ -140,6 +230,209 @@
       }
     },
     {
+      "name": "lookupCharacter",
+      "method": "POST",
+      "path": "/api/public/character/lookup",
+      "file": "src/routes/api/public/character.lookup.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "personality": {
+            "type": "string"
+          },
+          "speakingStyle": {
+            "type": "string"
+          },
+          "appearance": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "series": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "personality",
+          "speakingStyle",
+          "appearance",
+          "gender",
+          "series"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "resetCharacter",
+      "method": "DELETE",
+      "path": "/api/public/character",
+      "file": "src/routes/api/public/character.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "personality": {
+            "type": "string"
+          },
+          "speakingStyle": {
+            "type": "string"
+          },
+          "appearance": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "emotion": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "emotion",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "personality",
+          "speakingStyle",
+          "appearance",
+          "gender",
+          "pictures"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "saveCharacter",
+      "method": "PUT",
+      "path": "/api/public/character",
+      "file": "src/routes/api/public/character.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "personality": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "speakingStyle": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "appearance": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "female",
+              "male"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "personality",
+          "speakingStyle",
+          "appearance",
+          "gender"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "personality": {
+            "type": "string"
+          },
+          "speakingStyle": {
+            "type": "string"
+          },
+          "appearance": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "emotion": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "emotion",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "personality",
+          "speakingStyle",
+          "appearance",
+          "gender",
+          "pictures"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "sendMessage",
       "method": "POST",
       "path": "/api/public/chat",
@@ -185,6 +478,16 @@
           "timezone": {
             "type": "string",
             "maxLength": 80
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
           }
         },
         "required": [
@@ -200,6 +503,90 @@
           },
           "emotion": {
             "type": "string"
+          },
+          "youtube": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "searchUrl": {
+                    "type": "string"
+                  },
+                  "videos": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "videoId": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "channel": {
+                          "type": "string"
+                        },
+                        "thumbnail": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "videoId",
+                        "title",
+                        "channel",
+                        "thumbnail"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "query",
+                  "searchUrl",
+                  "videos"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weather": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -208,19 +595,246 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "setCharacterPicture",
+      "method": "PUT",
+      "path": "/api/public/character/picture",
+      "file": "src/routes/api/public/character.picture.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "imageBase64": {
+            "type": "string",
+            "minLength": 100,
+            "maxLength": 950000
+          }
+        },
+        "required": [
+          "imageBase64"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pictures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "emotion": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "emotion",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "pictures"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "solveQuestion",
+      "method": "POST",
+      "path": "/api/public/solve",
+      "file": "src/routes/api/public/solve.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "imageBase64": {
+            "type": "string",
+            "minLength": 100,
+            "maxLength": 950000
+          },
+          "mimeType": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "imageBase64"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "emotion": {
+            "type": "string"
+          },
+          "solution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "emotion",
+          "solution"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "speak",
+      "method": "POST",
+      "path": "/api/public/speak",
+      "file": "src/routes/api/public/speak.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1200
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "audioBase64": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "audioBase64",
+          "mimeType"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateSettings",
+      "method": "PATCH",
+      "path": "/api/public/settings",
+      "file": "src/routes/api/public/settings.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "personality": {
+            "type": "string",
+            "enum": [
+              "tsundere",
+              "yandere",
+              "deredere",
+              "kuudere",
+              "sadodere",
+              "flirty"
+            ]
+          },
+          "boldness": {
+            "type": "string",
+            "enum": [
+              "mild",
+              "spicy",
+              "hot",
+              "unhinged"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "english",
+              "multilingual",
+              "hindi",
+              "nepali",
+              "japanese"
+            ]
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "personality": {
+            "type": "string"
+          },
+          "boldness": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "personality",
+          "boldness",
+          "language"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/aori-context.server.ts": "sha256:a27207665621308e293230aa31a88a66d80d2c648e97c32028e4c221191063d7",
+    "src/lib/aori-context.ts": "sha256:c10241db5223997f67e50e7840005b661826cb63b7a43a871ef9c9afda80357d",
     "src/lib/aori-reply.ts": "sha256:56f9b7711a03f5dc4267f5c6aa0795dd35126a0536f6df9dbe0bb1f96b96abdf",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/aori.ts": "sha256:eba1fd2a5259b823ddc6060ceb59f30490f867e2be91b2b5e11f685d5ad25634",
+    "src/lib/api-schemas/aori.ts": "sha256:f3450ad0ee6ccc10e265a1bce73c5e5c03205ac4bf7a961c725f29e57569f22a",
+    "src/lib/character-pictures.server.ts": "sha256:52ea93dfac69e7927bb65eb4f12ac1e0fdddf4b039e46393336bf86ab1aa281b",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
-    "src/routes/api/public/chat.ts": "sha256:7970647bf59a805b0a66da32197e6d55b24b1698bf1e821644b4c0f9fc59dd8b",
+    "src/routes/api/public/character.lookup.ts": "sha256:e9fa7551b5a281e07f7ea528bc6f42cff381df099e4ff15d7fa9ef28c7f91e18",
+    "src/routes/api/public/character.picture.ts": "sha256:af6bb10e817eae3ce7cdb5f94d37149009d74cc93d73323a55004847b5c6dbde",
+    "src/routes/api/public/character.ts": "sha256:a49e2aefb6c1a36107726253c4d9500f351ba649d340a62b545dccd7d7cfe8aa",
+    "src/routes/api/public/chat.ts": "sha256:e6271686c44d464a15847c52add59a7192d1092c731f4060e2e2aefe212a77e7",
     "src/routes/api/public/me.ts": "sha256:f81899c33d6bdaa325c3dbb4876a00390e5fb8919fea2607ae566e271781df4f",
     "src/routes/api/public/memories.ts": "sha256:b2556b139d13450d74e36268bf14185dfd919095a2b81162f0f359a08cc9cee1",
+    "src/routes/api/public/settings.ts": "sha256:7316467ac7f186c9b9b375e4af43be91f5d00c0197a61b6b3264dc3d009aadc0",
+    "src/routes/api/public/solve.ts": "sha256:5c36bd9e73adf7ce94bb057fbb0309011db558d32a5eeef422e2703a898014d4",
+    "src/routes/api/public/speak.ts": "sha256:19dd1170afceb550e46602aa98f21884b587847273e3afa1e7246b74e53dbc81",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

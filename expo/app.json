@@ -30,8 +30,37 @@
       "expo-image",
       "expo-font",
       "expo-secure-store",
-      "expo-audio",
-      "expo-speech-recognition"
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Aori listens through the microphone when you talk to her out loud.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Aori listens through the microphone when you talk to her out loud.",
+          "speechRecognitionPermission": "Aori turns what you say out loud into your message to her.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Aori uses the camera when you photograph a question for her to solve or a picture for your character.",
+          "photosPermission": "Aori opens your photos when you pick a question for her to solve or a picture for your character.",
+          "microphonePermission": "Aori listens through the microphone when you talk to her out loud."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Aori uses your location to know the weather outside when you turn that on in Settings."
+        }
+      ]
     ],
     "android": {
       "package": "app.aoricompanion.cm3j5z",
