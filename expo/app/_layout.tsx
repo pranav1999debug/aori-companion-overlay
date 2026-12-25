@@ -107,6 +107,9 @@ export default function RootLayout() {
                       <Stack.Screen name="index" />
                       <Stack.Screen name="sign-in" options={titled("Sign in")} />
                       <Stack.Screen name="memories" options={titled("Memories")} />
+                      <Stack.Screen name="settings" options={titled("Settings")} />
+                      <Stack.Screen name="character" options={titled("Character")} />
+                      <Stack.Screen name="solution" options={titled("Solution")} />
                       <Stack.Screen name="account" options={titled("Account")} />
                       <Stack.Screen name="privacy" options={titled("Privacy")} />
                     </Stack>
