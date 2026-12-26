@@ -43,7 +43,7 @@ export default function CharacterScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
 
-  const use = useCallback((character: GetCharacterOutput) => {
+  const fill = useCallback((character: GetCharacterOutput) => {
     setDraft({
       name: character.name,
       personality: character.personality,
@@ -57,11 +57,11 @@ export default function CharacterScreen() {
   const load = useCallback(async () => {
     setFailed(false);
     try {
-      use(await getCharacter());
+      fill(await getCharacter());
     } catch {
       setFailed(true);
     }
-  }, [use]);
+  }, [fill]);
 
   useEffect(() => {
     if (session) void load();
@@ -102,7 +102,7 @@ export default function CharacterScreen() {
     setBusy("save");
     setNotice(null);
     try {
-      use(
+      fill(
         await saveCharacter({
           name: draft.name,
           personality: draft.personality,
@@ -148,7 +148,7 @@ export default function CharacterScreen() {
     setBusy("reset");
     setNotice(null);
     try {
-      use(await resetCharacter());
+      fill(await resetCharacter());
       setConfirmingReset(false);
       toast.show({ message: "Back to Aori" });
     } catch {
